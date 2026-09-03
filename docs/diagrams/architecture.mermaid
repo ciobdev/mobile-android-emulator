@@ -1,0 +1,41 @@
+graph TD
+    subgraph Host["Host Machine (Windows / Linux)"]
+        KVM["/dev/kvm (Hardware Virtualization)"]
+        DockerEngine["Docker Engine / WSL2"]
+    end
+
+    subgraph Container["Android 13 Container (budtmo/docker-android:emulator_13.0)"]
+        QEMU["QEMU-KVM (Android 13 64-bit API 33)"]
+        AndroidOS["Android OS (SurfaceFlinger / ART)"]
+        X11Server["X11 Display (:0.0)"]
+        ADBServer["ADB Server (Port 5555)"]
+        FFmpeg["FFmpeg Cropped Video Grabber"]
+        
+        QEMU --> AndroidOS
+        AndroidOS --> X11Server
+        X11Server --> FFmpeg
+    end
+
+    subgraph Bridge["Streaming & Control Bridge (Port 8008)"]
+        StreamServer["stream_server.py (aiohttp)"]
+        WSHandler["WebSocket Binary Streamer (/ws/stream)"]
+        UploadHandler["APK Streaming Installer (/api/upload-apk)"]
+        
+        FFmpeg --> StreamServer
+        StreamServer --> WSHandler
+        UploadHandler --> ADBServer
+    end
+
+    subgraph Client["Web Browser & Desktop Client"]
+        Canvas["HTML5 Canvas (createImageBitmap Double-Buffer)"]
+        TouchDispatcher["Touch & Gesture Forwarder"]
+        APKDrop["Drag & Drop APK Uploader"]
+        Tutorial["Setup Tutorial Modal"]
+
+        WSHandler -->|Binary JPEGs 60FPS| Canvas
+        TouchDispatcher -->|JSON Touch / Swipe / Keys| WSHandler
+        APKDrop -->|Multipart Stream| UploadHandler
+    end
+
+    KVM --> DockerEngine
+    DockerEngine --> Container

@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor User as Developer / QA Engineer
+    participant Web as Web App (HTML5 Canvas)
+    participant Bridge as Stream Bridge (Port 8008)
+    participant FFmpeg as FFmpeg (Container :0.0)
+    participant Android as Android 13 (QEMU/KVM)
+    participant ADB as ADB Server (Port 5555)
+
+    Note over User,Web: 1. Live Framebuffer Streaming
+    Android->>FFmpeg: SurfaceFlinger renders to X11 (:0.0)
+    FFmpeg->>Bridge: Cropped MJPEG stream (324x576 @ 30-60 FPS)
+    Bridge->>Web: WebSocket Binary Frame (0xFFD8 to 0xFFD9)
+    Web->>Web: createImageBitmap(blob) -> ctx.drawImage() (Zero Flicker)
+
+    Note over User,Web: 2. Touch & Gesture Dispatch
+    User->>Web: Pointer Down / Drag / Up on Canvas
+    Web->>Bridge: ws.send({"action": "touch", "x": 360, "y": 640})
+    Bridge->>ADB: adb shell input tap 360 640
+    ADB->>Android: InputDispatcher injects MotionEvent
+
+    Note over User,Web: 3. APK Installation & Auto-Launch
+    User->>Web: Drops Spotify.apk (148 MB)
+    Web->>Bridge: POST /api/upload-apk (XHR streaming progress)
+    Bridge->>Android: docker exec tee /tmp/uploaded_app.apk
+    Bridge->>ADB: adb install -r -g /tmp/uploaded_app.apk
+    ADB->>Android: PackageManager installs package
+    Bridge->>ADB: adb shell monkey -p <pkg> -c LAUNCHER 1
+    ADB->>Android: ActivityManager starts application activity
+    Android->>Web: App renders live on Canvas

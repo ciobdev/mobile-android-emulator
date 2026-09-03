@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mobile Android Emulator - Desktop Companion</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    body { background: #030712; color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 2rem; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: bold; }
+    .status-online { background: #064e3b; color: #34d399; }
+    .status-offline { background: #7f1d1d; color: #f87171; }
+    pre { background: #000; border: 1px solid #374151; border-radius: 0.5rem; padding: 1rem; font-size: 0.85rem; color: #38bdf8; }
+    button { cursor: pointer; border-radius: 0.75rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.75rem; color: #818cf8;">📱 Mobile Android Emulator</h1>
+      <p style="margin: 0.25rem 0 0 0; font-size: 0.875rem; color: #9ca3af;">Desktop Companion & Docker Orchestration Center</p>
+    </div>
+    <button id="btn-refresh" class="secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">🔄 Refresh Status</button>
+  </header>
+
+  <main>
+    <!-- Section 1: Doctor Diagnostics -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="margin: 0; font-size: 1.1rem;">🐳 Docker Daemon Diagnostics</h3>
+        <span id="docker-badge" class="status-badge status-offline">Checking...</span>
+      </div>
+      <div id="docker-details" style="font-size: 0.9rem; color: #9ca3af;">Verifying host Docker daemon and KVM acceleration...</div>
+    </div>
+
+    <!-- Section 2: Android Container Control -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="margin: 0; font-size: 1.1rem;">🤖 Android 13 Emulator Container</h3>
+        <span id="container-badge" class="status-badge status-offline">Checking...</span>
+      </div>
+      <p style="font-size: 0.875rem; color: #9ca3af; margin-bottom: 1rem;">
+        Target: <code>budtmo/docker-android:emulator_13.0</code> (API 33, 64-bit Google APIs with hardware KVM acceleration).
+      </p>
+      <div style="display: flex; gap: 0.75rem;">
+        <button id="btn-start" style="background: #4f46e5; border-color: #4f46e5;">🚀 Start / Restart Emulator</button>
+        <button id="btn-stop" class="outline secondary">⏹ Stop Container</button>
+      </div>
+    </div>
+
+    <!-- Section 3: Commands Reference -->
+    <div class="card">
+      <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem;">💻 Quick Manual CLI Commands</h3>
+      <p style="font-size: 0.85rem; color: #9ca3af; margin-bottom: 0.75rem;">Run these in PowerShell or Bash if launching headless:</p>
+      <pre><code># 1. Start Container
+docker run -d --name mobile-android-sdk --privileged --device /dev/kvm -e DEVICE="Samsung Galaxy S10" -e WEB_VNC="true" -p 6080:6080 -p 5555:5555 -p 8000:8000 budtmo/docker-android:emulator_13.0
+
+# 2. Check Boot Status (Returns '1' when ready)
+docker exec mobile-android-sdk adb shell getprop sys.boot_completed
+
+# 3. Start Hardware Streaming Bridge
+python services/stream-server/stream_server.py</code></pre>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

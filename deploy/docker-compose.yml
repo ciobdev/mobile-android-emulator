@@ -1,0 +1,17 @@
+services:
+  android-emulator:
+    image: budtmo/docker-android:emulator_13.0
+    container_name: mobile-android-sdk
+    privileged: true
+    devices:
+      - /dev/kvm:/dev/kvm
+    environment:
+      - DEVICE=Samsung Galaxy S10
+      - WEB_VNC=true
+      - SCREEN_WIDTH=1600
+      - SCREEN_HEIGHT=900
+    ports:
+      - "6080:6080" # noVNC & Websockify
+      - "5555:5555" # ADB Server
+      - "8000:8000" # WebRTC & REST
+    restart: unless-stopped

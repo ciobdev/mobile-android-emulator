@@ -1,0 +1,29 @@
+# Agent & AI Artifacts
+agent.md
+artifact.md
+.gemini
+.gemini/
+.agents
+.agents/
+scratch/
+*.log
+*.png
+
+# Node & Frontend
+node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Environment & OS
+.env
+.env.local
+.DS_Store
+Thumbs.db

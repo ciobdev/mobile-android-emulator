@@ -1,0 +1,15 @@
+{
+  "name": "mobile-android-emulator-desktop",
+  "version": "1.0.0",
+  "description": "Desktop Companion & Docker Orchestrator for Mobile Android Emulator",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": ["android", "emulator", "docker", "electron", "kvm"],
+  "author": "Ciobanu Robert Valentino",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}
