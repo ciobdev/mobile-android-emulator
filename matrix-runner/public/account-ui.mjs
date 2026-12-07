@@ -1,5 +1,5 @@
 const GUEST_ROUTES = ['sign-in', 'register', 'reset'];
-const WORKSPACE_ROUTES = ['machines', 'preferences', 'releases', 'manage-account'];
+const WORKSPACE_ROUTES = ['machines', 'teams', 'preferences', 'releases', 'manage-account'];
 
 export function selectAccountRoute(hash, signedIn) {
   const routes = signedIn ? WORKSPACE_ROUTES : GUEST_ROUTES;
