@@ -13,7 +13,7 @@
 .locale-selector { display: flex; padding-inline-start: .45rem; border-inline-start: 1px solid var(--line); }
 .locale-selector a { width: 44px; display: grid; place-items: center; text-decoration: none; font-size: .78rem; color: var(--muted); font-weight: 650; }
 .locale-selector a[aria-current=true] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
-.utility-main { padding-top: clamp(1.65rem,5vw,4rem); padding-bottom: 4rem; min-height: 72vh; }
+.utility-main { padding-top: clamp(1.65rem,5vw,4rem); padding-bottom: 4rem; }
 .utility-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; min-height: 4.5rem; border-top: 1px solid var(--line); color: var(--muted); }
 .utility-footer nav { gap: .3rem 1rem }
 .utility .summary { color: var(--muted); font-size: 1.1rem; max-width: 46ch; }
@@ -23,11 +23,33 @@
 .utility .danger { color: var(--danger); }
 .utility .status-banner:not(:empty) { border-inline-start: 2px solid var(--accent); color: var(--ink); margin-bottom: 1.5rem; padding: .3rem .85rem; max-width: 65ch; }
 .utility .guest-layout, .utility .setup-shell, .utility .public-contact { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(2rem,6vw,5rem); align-items: start; }
-.account-auth > .actions { margin-bottom: 1.25rem; }
-.account-auth details { border-top: 1px solid var(--line); }
-.account-auth details:last-child { border-bottom: 1px solid var(--line); }
-.account-auth summary { cursor: pointer; min-height: 44px; padding-block: .68rem; font-weight: 650; }
-.account-auth details form { padding: .25rem 0 1.25rem; }
+.account .guest-layout {
+  grid-template-columns: minmax(0, 29rem) minmax(0, 19rem);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(2.5rem, 8vw, 6rem);
+}
+.account-auth {
+  min-width: 0;
+  background: var(--soft-bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(1.15rem, 4vw, 2rem);
+}
+.account-auth h1 { font-size: clamp(1.8rem, 4vw, 2.45rem); }
+.auth-providers { display: grid; gap: .55rem; margin-block: 1.4rem 1rem; }
+.auth-providers .button, .auth-panel button[type=submit] { width: 100%; }
+.auth-providers .button { display: flex; justify-content: center; gap: .65rem; }
+.auth-divider { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .85rem; text-align: center; }
+.auth-divider::before,.auth-divider::after { content: ''; block-size: 1px; min-inline-size: 1rem; flex: 1; background: var(--line); }
+.auth-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem 1rem; border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: .5rem; }
+.utility .auth-links p { margin: 0; }
+.auth-links a,.account-intro a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-underline-offset: .22em; }
+.account-intro { padding-top: clamp(0rem, 3vw, 2rem); }
+.account-intro dl { margin: 1.2rem 0 .4rem; }
+.account-intro dl div { border-top: 1px solid var(--line); padding-block: .85rem; }
+.account-intro dt { font-weight: 650; }
+.account-intro dd { margin: .2rem 0 0; color: var(--muted); font-size: .96rem; }
 .utility-form { display: grid; gap: .85rem; }
 .utility-form fieldset { border: 0; min-width: 0; margin: 0; padding: 0; display: grid; gap: .85rem; }
 .utility-form legend { font-weight: 700; font-size: 1.15rem; margin-bottom: .85rem; padding: 0; }
@@ -50,8 +72,20 @@
 .setup-actions { margin-top: .55rem; }
 .account-grid { display: grid; grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr); gap: clamp(1.35rem,4vw,3.8rem); border-top: 1px solid var(--line); }
 .workspace-nav { align-items: start; flex-direction: column; gap: 0; padding-block: 1rem; }
-.workspace-nav a { width: 100%; padding-inline: .5rem; border-radius: 5px; }
+.workspace-nav a { width: 100%; padding-inline: .7rem; border-radius: 6px; justify-content: flex-start; gap: .65rem; min-height: 44px; border: 1px solid transparent; font-size: .94rem; }
 .workspace-nav a:hover,.workspace-nav a:focus-visible { background: var(--soft-bg); }
+.workspace-nav a[aria-current=page] { color: var(--accent); background: var(--soft-bg); border-color: var(--line); }
+.workspace-nav svg { flex: 0 0 auto; }
+.workspace-content { min-width: 0; }
+.workspace-content h2 { margin-bottom: .6rem; }
+.workspace-content > .account-section { max-width: 52rem; border-bottom: 0; }
+.security-methods,.account-danger { padding-block: 1.2rem; border-bottom: 1px solid var(--line); }
+.security-methods [role=status]:empty { display: none; }
+.security-methods .actions span { color: var(--muted); }
+.account-danger { border-bottom: 0; }
+.account #releases :is(input, select) { color: var(--ink); background: var(--field-surface); }
+.account #releases select { max-width: 100%; }
+.account .finish-notice { border: 1px solid var(--line); border-radius: 8px; }
 .account-section { scroll-margin-block: 1.25rem; padding-block: 1.45rem 1.7rem; border-bottom: 1px solid var(--line); }
 .account-section .section-top, .pref-row { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .5rem 1.2rem; }
 .account-section .subtle-link, .source-links a { min-height: 44px; display: inline-flex; gap: .55rem; align-items: center; }
@@ -78,12 +112,18 @@
   .locale-selector { grid-column: 2; grid-row: 1; }
   .utility .guest-layout, .utility .setup-shell, .utility .public-contact, .account-grid { grid-template-columns: 1fr; gap: 1.3rem; }
   .workspace-nav { flex-direction: row; align-items: stretch; gap: .1rem .7rem; padding: .2rem 0; }
-  .workspace-nav a { width: auto; padding-inline: 0; }
+  .workspace-nav a { width: auto; padding-inline: .6rem; }
+  .account .guest-layout { grid-template-columns: minmax(0, 32rem); gap: 1.65rem; }
+  .account-intro { padding: .5rem .1rem 0; }
+  .utility .workspace-nav { gap: .35rem; }
   .setup-steps { margin-top: .75rem; }
   .account-section { padding-top: .6rem; }
 }
 @media (max-width: 30rem) {
   .field-row,.phone-row { grid-template-columns: 1fr; }
+  .utility .workspace-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-nav a { white-space: normal; gap: .4rem; }
+  .auth-links { align-items: flex-start; flex-direction: column; }
   .utility .actions { align-items: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { .utility *, .utility *::before, .utility *::after { scroll-behavior: auto !important; transition: none !important; } }
