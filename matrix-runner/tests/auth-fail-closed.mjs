@@ -1,3 +1,5 @@
+import '../github-import/tests/worker.test.mjs';
+import '../github-import/tests/actions-artifacts.test.mjs';
 import './account-navigation.test.mjs';
 import './site-navigation.test.mjs';
 // Cloudflare Workers Builds runs this entry point.

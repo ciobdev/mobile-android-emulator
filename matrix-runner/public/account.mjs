@@ -1,3 +1,4 @@
+import { createPrivateGitHubUi } from './private-github-ui.mjs';
 import { createReleaseBrowser } from './release-browser.mjs';
 import { suggestOAuthName, linkedGitHubId, passwordsMatch } from './account-oauth.mjs';
 import { createGitHubImport } from './github-import-ui.mjs';
@@ -80,6 +81,9 @@ async function boot() {
     profileForm?.elements.namedItem(key)?.addEventListener('input', () => editedNames.add(key));
   }
   const current = user => !!user && auth.currentUser?.uid === user.uid;
+  const privateGitHub = createPrivateGitHubUi(state('private-github'), {
+    language, isCurrent: current, getToken: user => a.getIdToken(user),
+  });
   const profileRef = user => dbApi.doc(db, 'matrixRunnerProfiles', user.uid);
   const contactRef = user => dbApi.doc(db, 'matrixRunnerContact', user.uid);
   const machines = user => dbApi.collection(db, 'matrixRunnerUsers', user.uid, 'machines');
@@ -174,6 +178,7 @@ async function boot() {
     if (!user || profileForm?.dataset.user !== user.uid) editedNames.clear();
     if (profileForm) profileForm.dataset.user = user?.uid ?? '';
     releases.setUser(user);
+    privateGitHub.setUser(user?.emailVerified && user.email ? user : null);
     report('', 'provider-status');
     renderMethods(user);
     show('account-guest', !user);
@@ -253,6 +258,8 @@ async function boot() {
     const { user: linked } = await a.linkWithPopup(user, provider);
     if (!current(linked)) return;
     renderMethods(linked);
+    privateGitHub.setUser(null);
+    privateGitHub.setUser(linked);
     report(t('Metoda a fost conectată la contul tău.', 'The sign-in method was connected to your account.'), 'provider-status');
   }
   bind('[data-link-google]','click',() => linkOAuth(new a.GoogleAuthProvider()), 'provider-status');
