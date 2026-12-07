@@ -8,7 +8,6 @@ const consentControls = controls('verified-only');
 const disable = (nodes, value) => nodes.forEach(node => { node.disabled = value; });
 const version = 'matrix-runner-contact-v1';
 const emailVerification = 'Confirmă adresa din mesajul primit înainte de a te înscrie pentru noutăți.';
-const loginAgain = 'Ieși din cont, autentifică-te din nou și reîncearcă ștergerea.';
 const errors = {
   'auth/invalid-email': 'Verifică adresa de e-mail.',
   'auth/invalid-credential': 'Nu am putut confirma adresa și parola.',
@@ -23,7 +22,6 @@ const errors = {
   'auth/popup-closed-by-user': 'Autentificarea cu Google a fost închisă.',
   'auth/unauthorized-domain': 'Autentificarea Google nu este încă disponibilă la această adresă.',
   'auth/operation-not-allowed': 'Această metodă de autentificare nu este încă disponibilă.',
-  'auth/requires-recent-login': loginAgain,
   'permission-denied': 'Nu am putut confirma accesul. Reîmprospătează verificarea adresei și reîncearcă.',
 };
 async function boot() {
@@ -155,19 +153,7 @@ async function boot() {
     setConsent(false);
     report('Ți-ai retras acordul. Adresa a fost eliminată din lista de contact.', 'contact-status');
   }, true);
-  bind('delete-account','click',async () => {
-    const user = auth.currentUser;
-    if (!user || !window.confirm('Ștergi definitiv contul și înscrierea pentru noutăți?')) return;
-    const token = await a.getIdTokenResult(user);
-    const age = Date.now() - Date.parse(token.authTime);
-    if (!Number.isFinite(age) || age > 240000) return report(loginAgain);
-    await dbApi.deleteDoc(ref(user));
-    try { await a.deleteUser(user); report('Contul și înscrierea pentru noutăți au fost șterse.'); }
-    catch (error) {
-      setConsent(false);
-      report(`Înscrierea pentru noutăți a fost ștearsă. ${errors[error.code] ?? 'Contul nu a putut fi șters; încearcă din nou.'}`);
-    }
-  });
+  bind('delete-account','click',async () => { location.assign('/account.html'); });
   a.onAuthStateChanged(auth, user => { report(''); void renderUser(user); });
   await auth.authStateReady();
   disable(guestControls, false);

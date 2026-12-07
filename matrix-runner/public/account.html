@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151619"><title data-en="Account | Matrix Runner">Cont | Matrix Runner</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/account.css">
+<script type="module" src="/account-ui.mjs"></script>
+<script type="module" src="/account.mjs"></script></head><body class="utility account">
+<a href="#main" class="skip" data-en="Skip to content">Sari la conținut</a>
+<header class="wrap utility-bar"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="32" height="32" alt="">Matrix Runner</a>
+<nav class="utility-navigation" aria-label="Navigare principală" data-en-aria="Main navigation">
+<a href="/" data-local-link data-en="Home">Acasă</a><a href="/releases.html" data-local-link data-en="Releases">Versiuni</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link aria-current="page" data-en="Account">Cont</a>
+</nav><div class="locale-selector" aria-label="Limbă / Language"><a data-lang="ro" href="?lang=ro" hreflang="ro" lang="ro" aria-label="Română">RO</a><a data-lang="en" href="?lang=en" hreflang="en" lang="en" aria-label="English">EN</a></div></header>
+<main class="wrap utility-main" id="main">
+<section class="status-banner" data-account-status role="status" aria-live="polite"></section>
+<section class="guest-layout" data-account-guest hidden aria-labelledby="guest-heading">
+<div>
+<h1 id="guest-heading" data-en="Sign in">Intră în cont</h1>
+<p class="summary" data-en="Set up your profile and view the machines linked to your account.">Configurează profilul și vezi mașinile conectate la contul tău.</p>
+</div>
+<div class="account-auth">
+<div class="actions">
+<button type="button" class="button secondary" id="google-sign-in" data-en="Continue with Google">Continuă cu Google</button>
+<button type="button" class="button secondary" id="github-sign-in" hidden data-en="Continue with GitHub">Continuă cu GitHub</button>
+</div>
+<details name="account-method" open>
+<summary data-en="Sign in with email">Conectare cu e-mail</summary>
+<form id="email-sign-in" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="username" required></label><label class="field"><span data-en="Password">Parolă</span><input type="password" id="account-password" name="password" autocomplete="current-password" required></label><button class="button primary" type="submit" data-en="Sign in">Conectează-te</button></form>
+</details>
+<details name="account-method">
+<summary data-en="Create an account">Creează un cont</summary>
+<form id="email-sign-up" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="email" required></label><label class="field"><span data-en="Password">Parolă</span><input type="password" id="new-account-password" name="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-requirements" required></label>
+<small id="password-requirements" class="muted" data-en="12–128 characters, with at least one uppercase letter, one lowercase letter, one number and one symbol.">12–128 de caractere, cu cel puțin o majusculă, o minusculă, o cifră și un simbol.</small>
+<button class="button primary" type="submit" data-en="Create account">Creează contul</button></form>
+</details>
+<details name="account-method">
+<summary data-en="Forgot your password?">Ai uitat parola?</summary>
+<form id="password-reset" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="email" required></label><button class="button primary" type="submit" data-en="Send reset link">Trimite linkul de resetare</button></form>
+</details>
+</div></section>
+
+<div data-account-user hidden>
+<div class="account-heading"><div><h1 data-en="Your account">Contul tău</h1><p class="account-name" data-profile-name></p><p class="muted" data-account-email></p></div>
+<button class="button secondary" data-sign-out type="button" data-en="Sign out">Deconectare</button></div>
+<section class="verify-panel" data-account-verify hidden aria-labelledby="verify-heading">
+<h2 id="verify-heading" data-en="Verify your email address">Confirmă adresa de e-mail</h2>
+<p data-en="Open the link we sent you, then return to this page.">Deschide linkul pe care ți l-am trimis, apoi revino aici.</p>
+<div class="actions">
+<button class="button primary" data-email-check type="button" data-en="I verified my address">Am confirmat adresa</button>
+<button class="button secondary" data-email-resend type="button" data-en="Resend email">Retrimite mesajul</button>
+</div></section>
+
+<section class="setup-shell" data-account-onboarding hidden aria-labelledby="setup-heading">
+<div class="setup-aside">
+<h2 id="setup-heading" data-en="Set up your account">Configurează contul</h2>
+<p class="muted" data-en="Start with the details you want us to use in your account.">Începe cu datele pe care vrei să le folosești în cont.</p>
+<ol class="setup-steps" aria-label="Pașii configurării" data-en-aria="Setup steps" data-wizard-progress>
+<li data-wizard-label="0" aria-current="step" data-en="Profile">Profil</li><li data-wizard-label="1" data-en="Optional details">Detalii opționale</li><li data-en="Contact preferences">Preferințe de contact</li>
+</ol></div>
+<form data-profile-form class="utility-form" method="post">
+<p data-profile-status role="status" aria-live="polite"></p>
+<fieldset data-profile-step="0"><legend data-en="Your profile">Profilul tău</legend>
+<div class="field-row">
+<label class="field"><span data-en="First name">Prenume</span><input name="givenName" autocomplete="given-name" maxlength="80" required></label>
+<label class="field"><span data-en="Last name">Nume</span><input name="familyName" autocomplete="family-name" maxlength="80" required></label>
+</div>
+<label class="field"><span data-en="Verified email address">Adresă de e-mail verificată</span><input name="accountEmail" data-profile-email type="email" readonly></label>
+</fieldset>
+<fieldset data-profile-step="1"><legend data-en="Optional details">Detalii opționale</legend>
+<p class="muted" data-en="You can leave both fields blank.">Poți lăsa ambele câmpuri necompletate.</p>
+<div class="phone-row">
+<label class="field"><span data-en="Country and dial code">Țară și prefix</span><select name="phoneCountry" autocomplete="country"></select></label>
+<label class="field"><span data-en="Phone">Telefon</span><input type="tel" name="phone" autocomplete="tel-national" maxlength="32" inputmode="tel" aria-describedby="phone-note"></label>
+</div>
+<small class="muted" id="phone-note" data-en="Select the country and enter the number without the international dial code.">Alege țara și introdu numărul fără prefixul internațional.</small>
+<label class="field"><span data-en="How did you hear about Matrix Runner?">De unde ai aflat de Matrix Runner?</span>
+<select name="source">
+<option value="" data-en="Select an option">Alege o opțiune</option><option value="search" data-en="Web search">Căutare pe web</option><option value="github" data-en="GitHub">GitHub</option><option value="recommendation" data-en="Recommendation">Recomandare</option><option value="social" data-en="Social media">Rețele sociale</option><option value="other" data-en="Other">Altă sursă</option>
+</select></label>
+</fieldset>
+<div class="actions setup-actions">
+<button class="button secondary" type="button" data-wizard-back hidden data-en="Back">Înapoi</button>
+<button class="button primary" type="button" data-wizard-next hidden data-en="Continue">Continuă</button>
+<button class="button primary" type="submit" data-wizard-submit data-en="Save profile">Salvează profilul</button>
+<button class="button secondary" type="button" data-cancel-profile hidden data-en="Cancel">Anulează</button>
+</div></form></section>
+
+<div class="account-grid" data-account-ready hidden>
+<aside aria-label="Secțiunile contului" data-en-aria="Account sections"><nav class="workspace-nav">
+<a href="#machines" data-en="Machines">Mașini</a><a href="#preferences" data-en="Profile and preferences">Profil și preferințe</a><a href="#manage-account" data-en="Account settings">Gestionarea contului</a>
+</nav></aside>
+<div>
+<section id="machines" class="account-section" aria-labelledby="machines-heading"><div class="section-top">
+<div><h2 id="machines-heading" data-en="Machines">Mașini</h2><p class="muted" data-en="Computers and servers linked to your account.">Calculatoarele și serverele asociate contului tău.</p></div>
+<a class="subtle-link" href="/releases.html" data-local-link data-en="Browse APK releases">Verifică versiunile APK</a>
+</div>
+<p class="muted machine-status" data-machine-status role="status" aria-live="polite"></p>
+<ul class="machine-list" data-machine-list aria-live="polite"></ul>
+<div class="machine-empty" data-machine-empty hidden>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1"/><path d="M7 20h10m-5-5v5M7 8h4m-4 3h7"/></svg>
+<h3 data-en="No connected machines">Nicio mașină conectată</h3>
+<p class="muted" data-en="The desktop app runs locally. Linking a machine to this account is not available yet.">Aplicația desktop rulează local. Asocierea automată a unei mașini cu acest cont nu este încă disponibilă.</p>
+</div>
+<div class="source-links">
+<a href="https://github.com/ciobdev/matrixrunner-desktop"><span data-en="Desktop source and setup">Cod și instrucțiuni desktop</span><span aria-hidden="true">↗</span></a>
+<a href="https://github.com/ciobdev/mobile-android-emulator#readme"><span data-en="Android emulator setup">Configurare emulator Android</span><span aria-hidden="true">↗</span></a>
+</div></section>
+
+<section id="preferences" class="account-section" aria-labelledby="prefs-heading">
+<h2 id="prefs-heading" data-en="Profile and preferences">Profil și preferințe</h2>
+<div class="finish-notice" data-onboarding-final hidden>
+<h3 data-en="Your profile is set up">Profilul este configurat</h3>
+<p class="muted" data-en="The final step is optional. Choose whether we can contact you or finish without signing up for updates.">Ultimul pas este opțional. Alege dacă vrei să te contactăm sau mergi mai departe fără să te înscrii.</p>
+<button type="button" class="button secondary" data-finish-onboarding data-en="Finish setup">Finalizează configurarea</button>
+</div>
+<div class="pref-row"><div><h3 data-en="Profile details">Datele profilului</h3><p class="muted" data-en="Update your name and optional details.">Actualizează numele și datele opționale.</p></div>
+<button type="button" class="button secondary" data-edit-profile data-en="Edit profile">Editează profilul</button></div>
+<h3 data-en="Email preferences">Preferințe de e-mail</h3>
+<form data-contact-form method="post" class="utility-form contact-form">
+<label class="opt-in"><input type="checkbox" name="consent"><span data-en="I agree to be contacted by email about Matrix Runner. I can withdraw my consent at any time.">Sunt de acord să fiu contactat pe e-mail despre Matrix Runner. Pot retrage acordul oricând.</span></label>
+<div class="actions"><button class="button primary" type="submit" data-en="Save preference">Salvează preferința</button>
+<button class="button secondary" type="button" data-withdraw-consent hidden data-en="Withdraw consent">Retrage acordul</button></div>
+<p data-contact-status role="status" aria-live="polite"></p>
+</form>
+</section>
+<section id="manage-account" class="account-section" aria-labelledby="manage-heading">
+<h2 id="manage-heading" data-en="Account settings">Gestionarea contului</h2>
+<p class="muted" data-en="Deleting your account removes your profile and contact preferences. This action cannot be undone.">Ștergerea contului elimină datele profilului și preferințele de contact. Acțiunea nu poate fi anulată.</p>
+<button class="button secondary danger" type="button" data-delete-account data-en="Delete account">Șterge contul</button>
+</section></div></div></div>
+<noscript><p>Autentificarea necesită JavaScript. / Signing in requires JavaScript.</p></noscript>
+</main><footer class="wrap utility-footer"><small>Matrix Runner</small><nav aria-label="Documente" data-en-aria="Policies"><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></footer></body></html>
