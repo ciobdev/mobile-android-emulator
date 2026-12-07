@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151619"><meta name="description" content="Matrix Runner reunește orchestrarea mediilor de test cu verificarea interactivă, inclusiv pe Android. Proiect în dezvoltare.">
+<title>Matrix Runner | Medii de test și verificare interactivă</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script type="module" src="/auth.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Sari la conținut</a>
+<header class="wrap site-header">
+<a class="brand" href="/" aria-label="Matrix Runner, pagina de start"><img src="/logo.svg" width="38" height="38" alt=""><span>Matrix<span class="accent"> Runner</span></span></a>
+<nav aria-label="Principală"><a href="#workflow">Flux de lucru</a><a href="#account" class="button secondary nav-button">Contul meu</a></nav>
+</header>
+<main id="main">
+<section class="wrap hero" aria-labelledby="headline">
+<div><span class="eyebrow"><span class="dot"></span> Proiect în dezvoltare</span>
+<h1 id="headline">De la cod la un mediu de test.</h1>
+<p class="lead">Matrix Runner reunește medii de test pentru mai multe repository-uri, loguri în timp real și verificare interactivă. Android este una dintre țintele de test, nu întregul produs.</p>
+<a class="button primary" href="#account">Vezi stadiul proiectului <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></a></div>
+<div class="schematic">
+<div class="schematic-head"><span>WORKSPACE / PREVIEW</span><span class="caption"><span class="dot"></span> Concept</span></div>
+<div class="schematic-body"><div class="diagram-left">
+<div class="diagram-group"><span class="muted">01 / SURSE</span><span>Aplicație <span class="tag">web</span></span><span>Serviciu <span class="tag">api</span></span></div>
+<div class="diagram-group"><span class="muted">02 / MEDIU</span><span>Sandbox izolat</span></div>
+<div class="diagram-group"><span class="muted">03 / REZULTATE</span><span>Loguri și preview</span></div></div>
+<div class="device" aria-hidden="true"><svg width="100%" viewBox="0 0 152 228" fill="none"><rect x="20" y="12" width="112" height="198" rx="15" class="schema-stroke"/><path d="M59 22h34M65 199h22" class="schema-stroke"/><rect x="30" y="36" width="92" height="150" rx="6" class="schema-stroke"/><path d="M41 57h35M41 66h24M42 100h20l11-12 13 24 11-11h14M42 144h65M42 154h47M42 164h56" class="schema-accent"/></svg><span>ȚINTĂ / ANDROID</span></div></div>
+<div class="schematic-foot">Ilustrație de produs. Nu rulează o sesiune live.</div></div>
+</section>
+<section class="wrap workflow" id="workflow" aria-labelledby="workflow-title">
+<div class="section-intro"><span class="eyebrow">01 / FLUXUL PRODUSULUI</span><h2 id="workflow-title">Un singur loc pentru testare.</h2><p>De la selecția reviziilor până la verificarea rezultatului, acestea sunt capabilitățile urmărite de proiect. Nu sunt disponibile din contul public.</p></div>
+<ol class="steps">
+<li><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 6v12m0-2c0-5 10-3 10-8"/><circle cx="7" cy="4" r="2"/><circle cx="7" cy="20" r="2"/><circle cx="17" cy="6" r="2"/></svg><div><h3>Combină revizii</h3><p>Alege branch-uri sau revizii din mai multe repository-uri și verifică-le împreună în același flux.</p></div></li>
+<li><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5M3 7l9 5v10"/></svg><div><h3>Pornește mediul de test</h3><p>Platforma de orchestrare pregătește medii temporare, cu adrese dedicate și loguri pentru fiecare rulare.</p></div></li>
+<li><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5h18v13H3zM8 21h8m-4-3v3M7 9l2 2-2 2m4 0h5"/></svg><div><h3>Verifică rezultatul</h3><p>Urmărește ce s-a întâmplat în loguri și verifică aplicația în browser sau, dacă e mobilă, într-un preview Android interactiv, cu ecran și gesturi în browser.</p></div></li>
+</ol></section>
+<section class="account-section" id="account"><div class="wrap account-grid">
+<div class="section-intro"><span class="eyebrow">02 / ACCES TIMPURIU</span><h2>Contul Matrix Runner</h2><p>Contul public arată doar stadiul proiectului. După autentificare, poți alege dacă vrei să te contactăm pe e-mail.</p></div>
+<div class="account-panel">
+<p id="auth-status" class="status" role="status" aria-live="polite">Se verifică starea autentificării.</p>
+<section id="auth-guest" aria-label="Autentificare" hidden>
+<p class="note">Prin crearea contului accepți <a href="/legal.html#termeni">termenii</a>. Citește și <a href="/legal.html#confidentialitate">politica de confidențialitate</a>. Acordul pentru contact este separat și opțional.</p>
+<button type="button" class="button secondary full" id="google-sign-in">Continuă cu Google</button>
+<details open><summary>Conectează-te cu e-mail</summary><form id="email-sign-in" method="post"><label>E-mail <input type="email" name="email" autocomplete="email" required></label><label>Parolă <input type="password" name="password" autocomplete="current-password" required></label><button class="button primary" type="submit">Conectează-te</button></form></details>
+<details><summary>Creează un cont</summary><form id="email-sign-up" method="post"><label>E-mail <input type="email" name="email" autocomplete="email" required></label><label>Parolă <input type="password" name="password" autocomplete="new-password" minlength="6" required></label><button class="button primary" type="submit">Creează contul</button></form></details>
+<details><summary>Ai uitat parola?</summary><form id="password-reset" method="post"><label>E-mail <input type="email" name="email" autocomplete="email" required></label><button class="button secondary" type="submit">Solicită resetarea</button></form></details>
+</section>
+<section id="auth-user" aria-label="Cont și preferințe" hidden>
+<p>Conectat ca <strong id="account-email"></strong></p><p class="note"><strong>În dezvoltare.</strong> Rulările și emulatorul nu sunt disponibile din contul public.</p>
+<div class="actions"><button type="button" class="button secondary" id="resend-verification" hidden>Retrimite verificarea</button><button type="button" class="button secondary" id="refresh-verification" hidden>Am confirmat adresa</button></div>
+<div id="verified-only" hidden><form id="contact-form" method="post"><label class="checkbox"><input type="checkbox" name="consent" required><span>Sunt de acord să fiu contactat pe e-mail cu informații despre Matrix Runner. Îmi pot retrage acordul oricând.</span></label><div class="actions"><button type="submit" class="button primary">Salvează acordul</button><button type="button" class="button secondary" id="withdraw-consent" hidden>Retrage acordul</button></div></form><p id="consent-state" class="note"></p></div>
+<p id="contact-status" class="status" role="status" aria-live="polite"></p>
+<div class="actions account-actions"><button type="button" class="button secondary" id="sign-out">Deconectează-te</button><button type="button" class="button secondary" id="delete-account">Șterge contul</button></div>
+</section>
+<noscript><p>Autentificarea necesită JavaScript.</p></noscript>
+</div></div></section>
+</main>
+<footer class="wrap footer"><a class="brand" href="/"><img src="/logo.svg" width="32" height="32" alt="">Matrix Runner</a><nav aria-label="Documente"><a href="/legal.html#confidentialitate">Confidențialitate</a><a href="/legal.html#cookie-uri">Cookie-uri</a><a href="/legal.html#termeni">Termeni</a></nav></footer>
+</body></html>

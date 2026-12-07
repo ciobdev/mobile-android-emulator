@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInOwner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider in ['google.com', 'password'];
+    }
+    function validConsent() {
+      return request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.resource.data.keys().hasOnly(['email','consent','consentVersion','consentedAt'])
+        && request.resource.data.keys().hasAll(['email','consent','consentVersion','consentedAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.consent == true
+        && request.resource.data.consentVersion == 'matrix-runner-contact-v1'
+        && request.resource.data.consentedAt == request.time;
+    }
+    match /matrixRunnerContact/{uid} {
+      allow get, delete: if signedInOwner(uid);
+      allow create, update: if signedInOwner(uid) && validConsent();
+    }
+  }
+}
