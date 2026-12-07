@@ -1,4 +1,6 @@
 import { createReleaseBrowser } from './release-browser.mjs';
+import { suggestOAuthName, linkedGitHubId, passwordsMatch } from './account-oauth.mjs';
+import { createGitHubImport } from './github-import-ui.mjs';
 import { firebaseConfig } from './firebase-config.mjs';
 import { countryOptions, validPassword, profileValues, contactVersion } from './account-validation.mjs';
 
@@ -24,11 +26,13 @@ const messages = {
   'auth/wrong-password': t('Nu putem confirma adresa și parola.', 'We could not confirm the email and password.'),
   'auth/weak-password': passwordMessage,
   'auth/password-does-not-meet-requirements': passwordMessage,
-  'auth/email-already-in-use': t('Încearcă să te conectezi sau să resetezi parola.', 'Try signing in or resetting your password.'),
   'auth/too-many-requests': t('Prea multe încercări. Revino mai târziu.', 'Too many attempts. Try again later.'),
   'auth/popup-blocked': t('Permite ferestrele pop-up sau conectează-te cu e-mailul.', 'Allow pop-ups or use email to sign in.'),
   'auth/popup-closed-by-user': t('Autentificarea nu a fost finalizată.', 'Sign-in was not completed.'),
   'auth/account-exists-with-different-credential': t('Folosește metoda cu care ai intrat prima dată.', 'Use the sign-in method you first used.'),
+  'auth/credential-already-in-use': t('Metoda aceasta este legată de alt cont Matrix Runner.', 'This sign-in method is connected to another Matrix Runner account.'),
+  'auth/email-already-in-use': t('Acea adresă este deja folosită de alt cont. Nu am mutat date între conturi.', 'That email is already in use by another account. No account data was moved.'),
+  'auth/provider-already-linked': t('Metoda este deja conectată.', 'That sign-in method is already connected.'),
   'auth/operation-not-allowed': t('Această metodă de autentificare nu este încă disponibilă.', 'This sign-in method is not yet available.'),
   'auth/requires-recent-login': recentLogin,
   'permission-denied': t('Nu putem confirma accesul la cont.', 'We could not verify access to this account.'),
@@ -62,6 +66,7 @@ async function boot() {
   const db = dbApi.getFirestore(app);
   const github = firebaseConfig.githubSignInEnabled === true;
   if ($('#github-sign-in')) $('#github-sign-in').hidden = !github;
+  const githubImport = createGitHubImport({ section: state('github-import'), enabled: github, language, onSelect: releases.selectRepository });
 
   let busy = false;
   let generation = 0;
@@ -69,6 +74,11 @@ async function boot() {
   let profileLoaded = false;
   let consentLoaded = false;
   let editing = false;
+  let suggestion = null;
+  const editedNames = new Set();
+  for (const key of ['givenName','familyName']) {
+    profileForm?.elements.namedItem(key)?.addEventListener('input', () => editedNames.add(key));
+  }
   const current = user => !!user && auth.currentUser?.uid === user.uid;
   const profileRef = user => dbApi.doc(db, 'matrixRunnerProfiles', user.uid);
   const contactRef = user => dbApi.doc(db, 'matrixRunnerContact', user.uid);
@@ -83,6 +93,15 @@ async function boot() {
       if (![...blankOption.options].some(option => option.value === item.code)) {
         blankOption.append(new Option(`${item.name} (+${item.callingCode})`, item.code));
       }
+    }
+  }
+
+  function applySuggestedName(user) {
+    if (!profileLoaded || profile || !current(user)) return;
+    const values = suggestOAuthName(user, suggestion?.uid === user.uid ? suggestion.info : null);
+    for (const key of ['givenName','familyName']) {
+      const field = profileForm?.elements.namedItem(key);
+      if (field && !editedNames.has(key) && values[key]) field.value = values[key];
     }
   }
 
@@ -132,6 +151,18 @@ async function boot() {
     report(rows.size === 50 ? t('Sunt afișate primele 50 de mașini.', 'Showing the first 50 machines.') : '', 'machine-status');
   }
 
+  function renderMethods(user) {
+    const verified = !!user?.emailVerified && !!user?.email;
+    const googleLinked = user?.providerData?.some(provider => provider.providerId === 'google.com');
+    const githubId = linkedGitHubId(user);
+    show('sign-in-methods', verified);
+    show('link-google', verified && !googleLinked);
+    show('google-connected', verified && !!googleLinked);
+    show('link-github', verified && github && !githubId);
+    show('github-connected', verified && !!githubId);
+    githubImport.setIdentity(verified ? { uid: user.uid, githubId } : null);
+  }
+
   async function renderUser(user) {
     const version = ++generation;
     profile = null;
@@ -139,7 +170,12 @@ async function boot() {
     consentLoaded = false;
     applyProfile();
     applyConsent(null);
+    if (user?.uid !== suggestion?.uid) suggestion = null;
+    if (!user || profileForm?.dataset.user !== user.uid) editedNames.clear();
+    if (profileForm) profileForm.dataset.user = user?.uid ?? '';
     releases.setUser(user);
+    report('', 'provider-status');
+    renderMethods(user);
     show('account-guest', !user);
     show('account-user', !!user);
     show('account-verify', !!user && !user.emailVerified);
@@ -172,6 +208,7 @@ async function boot() {
     profile = userProfile.data() ?? null;
     profileLoaded = true;
     applyProfile();
+    applySuggestedName(user);
     profilePanel(false);
     const [consent, machineRows] = await Promise.allSettled([
       dbApi.getDocFromServer(contactRef(user)), fetchMachines(user),
@@ -202,8 +239,27 @@ async function boot() {
     });
   }
 
-  bind('#google-sign-in','click',() => a.signInWithPopup(auth, new a.GoogleAuthProvider()));
-  if (github) bind('#github-sign-in','click',() => a.signInWithPopup(auth, new a.GithubAuthProvider()));
+  async function signInOAuth(provider) {
+    const credential = await a.signInWithPopup(auth, provider);
+    if (!current(credential.user)) return;
+    suggestion = { uid: credential.user.uid, info: a.getAdditionalUserInfo(credential) };
+    applySuggestedName(credential.user);
+  }
+  bind('#google-sign-in','click',() => signInOAuth(new a.GoogleAuthProvider()));
+  async function linkOAuth(provider) {
+    const user = auth.currentUser;
+    if (!user?.emailVerified || !user.email) return;
+    report('', 'provider-status');
+    const { user: linked } = await a.linkWithPopup(user, provider);
+    if (!current(linked)) return;
+    renderMethods(linked);
+    report(t('Metoda a fost conectată la contul tău.', 'The sign-in method was connected to your account.'), 'provider-status');
+  }
+  bind('[data-link-google]','click',() => linkOAuth(new a.GoogleAuthProvider()), 'provider-status');
+  if (github) {
+    bind('#github-sign-in','click',() => signInOAuth(new a.GithubAuthProvider()));
+    bind('[data-link-github]','click',() => linkOAuth(new a.GithubAuthProvider()), 'provider-status');
+  }
   bind('#email-sign-in','submit',async form => {
     await a.signInWithEmailAndPassword(auth, formValue(form,'email').trim(), formValue(form,'password'));
     form.reset();
@@ -211,6 +267,10 @@ async function boot() {
   bind('#email-sign-up','submit',async form => {
     const password = formValue(form,'password');
     if (!validPassword(password)) return report(passwordMessage);
+    if (!passwordsMatch(password, formValue(form,'passwordConfirmation'))) {
+      form.elements.namedItem('passwordConfirmation')?.focus();
+      return report(t('Parolele nu coincid.', 'The passwords do not match.'));
+    }
     const { user } = await a.createUserWithEmailAndPassword(auth, formValue(form,'email').trim(), password);
     form.reset();
     try {
