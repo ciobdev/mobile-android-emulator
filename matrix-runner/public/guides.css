@@ -1,0 +1,17 @@
+.guide { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; }
+.guide .guide-main { flex:1 0 auto; min-height:0; padding-block:clamp(2rem,7vw,5rem); }
+.guide-intro { max-width:42rem; margin-block-end:clamp(1.75rem,4vw,3rem); }
+.guide-intro h1 { margin:0 0 .65rem; font-size:clamp(2rem,5vw,3.8rem); line-height:1.04; letter-spacing:-.04em; }
+.guide-intro .summary { margin:0; line-height:1.58; }
+.guide-sections { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.4rem,4vw,3.5rem); }
+.guide-section { min-width:0; border-top:1px solid #47494c; padding-top:1.25rem; }
+.guide-section h2, .guide-note h2 { margin:0 0 .85rem; font-size:clamp(1.15rem,2.1vw,1.5rem); }
+.guide-section li, .guide-section p, .guide-note p { max-width:62ch; line-height:1.55; }
+.guide-section ol { padding-inline-start:1.4rem; }
+.guide-section li + li { margin-block-start:.8rem; }
+.guide-link { display:inline-flex; min-height:44px; align-items:center; text-underline-offset:.2em; }
+.guide-question { border-bottom:1px solid #303339; }
+.guide-question summary { min-height:44px; padding-block:.7rem; font-weight:650; cursor:pointer; }
+.guide-question p { margin:.25rem 0 0; }
+.guide-note { border-inline-start:2px solid #d4a359; max-width:43rem; margin-block-start:clamp(1.75rem,4vw,3rem); padding-inline-start:1rem; }
+@media (max-width:720px) { .guide-sections { grid-template-columns:1fr; } }

@@ -6,17 +6,14 @@
 <meta name="description" content="Matrix Runner: emulator Android local și cont pentru gestionarea mediilor de test.">
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/project-pages.css">
 <script type="module" src="/project-copy.mjs"></script>
+<script type="module" src="/account-ui.mjs"></script>
 </head>
-<body data-page="home">
+<body class="site-shell" data-page="home">
 <a class="skip" href="#main" data-copy="skip">Sari la conținut</a>
-<header class="wrap site-header pr-header"><a class="brand" href="/"><img src="/logo.svg" width="38" height="38" alt=""><span>Matrix Runner</span></a><nav aria-label="Matrix Runner">
-<a data-local href="/contact.html" data-copy="contact">Contact</a>
-<a data-local href="/account.html" data-copy="account">Cont</a>
-<a id="locale-toggle" class="pr-locale" href="/?lang=en" lang="en">English</a></nav></header>
+<header class="site-chrome"><div class="wrap site-chrome-inner"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="36" height="36" alt="">Matrix Runner</a><nav class="site-nav" aria-label="Navigare principală" data-en-aria="Main navigation"><a href="/" data-local-link data-en="Home" aria-current="page">Acasă</a><a href="/setup.html" data-local-link data-en="Setup">Instalare</a><a href="/help.html" data-local-link data-en="Help">Ajutor</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link data-en="Account">Cont</a></nav><nav class="site-language" aria-label="Limba" data-en-aria="Language"><a href="?lang=ro" data-lang="ro" lang="ro" aria-label="Română">RO</a><a href="?lang=en" data-lang="en" lang="en" aria-label="English">EN</a></nav></div></header>
 <main id="main" class="wrap pr-page">
 <section class="pr-intro">
-<div><p class="eyebrow" data-copy="status">PROIECT ÎN DEZVOLTARE</p>
-<h1 data-copy="hero">Testează aplicații pe mașinile tale.</h1>
+<div><h1 data-copy="hero">Testează aplicații pe mașinile tale.</h1>
 <p class="pr-lead" data-copy="lead">Deschide emulatorul Android local sau intră în cont. Site-ul nu execută cod și nu pornește containere pe calculatorul tău.</p>
 <a class="button primary" data-local href="/account.html" data-copy="open">Deschide contul</a></div>
 <aside aria-labelledby="available-title" class="pr-manifest">
@@ -29,5 +26,5 @@
 <div><a href="https://github.com/ciobdev/matrixrunner-desktop" data-copy="desktopLink">Matrix Runner Desktop: cod sursă</a><p data-copy="desktopDesc">Aplicația desktop verifică Docker și afișează containerele locale. Nu există încă un installer public.</p></div>
 </section>
 </main>
-<footer class="wrap footer"><a class="brand" href="/">Matrix Runner</a><nav aria-label="Documente"><a data-local href="/legal.html#confidentialitate" data-copy="privacy">Confidențialitate</a><a data-local href="/legal.html#cookie-uri" data-copy="cookies">Cookie-uri</a><a data-local href="/legal.html#termeni" data-copy="terms">Termeni</a></nav></footer>
+<footer class="site-end"><div class="wrap site-end-inner"><a class="brand" href="/" data-local-link>Matrix Runner</a><nav aria-label="Documente" data-en-aria="Policies"><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></div></footer>
 </body></html>

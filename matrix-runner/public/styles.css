@@ -108,3 +108,30 @@ p { max-width: 65ch }
   html { scroll-behavior: auto }
   .button { transition: none }
 }
+
+/* Page shell: the main region absorbs spare space, not the footer. */
+.site-shell { min-block-size: 100vh; min-block-size: 100dvh; display: flex; flex-direction: column }
+.site-shell > main { flex: 1 0 auto }
+.site-shell > .utility-main { min-block-size: 0 }
+.site-chrome, .site-end { flex: none; background: var(--surface) }
+.site-chrome { border-bottom: 1px solid var(--line) }
+.site-end { border-top: 1px solid var(--line) }
+.site-chrome-inner { min-block-size: 4.5rem; display: grid; grid-template-columns: max-content minmax(0,1fr) max-content; align-items: center; gap: .75rem 1.15rem }
+.site-nav { justify-content: flex-end; gap: 0 clamp(.55rem,2vw,1.35rem) }
+.site-nav a, .site-language a, .site-end nav a { min-block-size: 44px }
+.site-nav a[aria-current="page"], .site-language a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px }
+.site-language { flex-wrap: nowrap; gap: .65rem; padding-inline-start: .8rem; border-inline-start: 1px solid var(--line); color: var(--muted) }
+.site-end-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem 1.2rem; padding-block: .9rem }
+.site-end nav { gap: 0 1rem; color: var(--muted) }
+.site-shell :where(input,textarea) { caret-color: var(--accent) }
+.site-shell ::selection { background: var(--accent); color: var(--accent-ink) }
+@media (max-width: 700px) {
+  .site-chrome-inner { grid-template-columns: minmax(0,1fr) max-content; gap: 0 .75rem; padding-block-start: .35rem }
+  .site-nav { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start }
+  .site-language { grid-column: 2; grid-row: 1 }
+}
+@media (max-width: 420px) {
+  .site-nav { gap: 0 .7rem }
+  .site-nav a, .site-language a { font-size: .83rem }
+  .site-end-inner { gap: .3rem; padding-block: .85rem .55rem }
+}

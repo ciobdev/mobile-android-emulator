@@ -1,3 +1,5 @@
+import './account-navigation.test.mjs';
+import './site-navigation.test.mjs';
 // Cloudflare Workers Builds runs this entry point.
 import './account-validation.test.mjs';
 import './release-format.mjs';
