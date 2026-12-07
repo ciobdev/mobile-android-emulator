@@ -6,7 +6,7 @@
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/account.css"><link rel="stylesheet" href="/guides.css">
 <script type="module" src="/account-ui.mjs"></script>
-</head><body class="site-shell utility guide">
+<script type="module" src="/setup-checklist.mjs"></script></head><body class="site-shell utility guide">
 <a href="#main" class="skip" data-en="Skip to content">Sari la conținut</a>
 <header class="site-chrome"><div class="wrap site-chrome-inner"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="36" height="36" alt="">Matrix Runner</a><nav class="site-nav" aria-label="Navigare principală" data-en-aria="Main navigation"><a href="/" data-local-link data-en="Home" aria-current="page">Acasă</a><a href="/setup.html" data-local-link aria-current="page" data-en="Setup">Instalare</a><a href="/help.html" data-local-link data-en="Help">Ajutor</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link data-en="Account">Cont</a></nav><nav class="site-language" aria-label="Limba" data-en-aria="Language"><a href="?lang=ro" data-lang="ro" lang="ro" aria-label="Română">RO</a><a href="?lang=en" data-lang="en" lang="en" aria-label="English">EN</a></nav></div></header>
 <main class="wrap utility-main guide-main" id="main">
@@ -23,5 +23,16 @@
 </div>
 <aside class="guide-note" aria-labelledby="setup-help"><h2 id="setup-help" data-en="Need a hand?">Te-ai blocat?</h2>
 <a href="/help.html" data-local-link class="guide-link" data-en="Review the troubleshooting steps">Verifică pașii de depanare</a></aside>
+<section class="guide-checklist" aria-labelledby="checklist-heading">
+<h2 id="checklist-heading" data-en="Before the first local run">Înainte de prima rulare locală</h2>
+<p class="summary" data-en="Check off your own progress. This list is saved only in this browser; it does not inspect your machine.">Bifează ce ai făcut. Lista rămâne doar în acest browser și nu verifică mașina automat.</p>
+<form data-setup-checklist>
+<label><input type="checkbox" name="source"><span data-en="Open the emulator source and read its requirements">Deschide sursa emulatorului și verifică cerințele</span></label>
+<label><input type="checkbox" name="docker"><span data-en="Check that Docker starts on the host machine">Verifică dacă Docker pornește pe mașina gazdă</span></label>
+<label><input type="checkbox" name="local"><span data-en="Open the emulator locally and confirm it is reachable">Deschide emulatorul local și verifică dacă răspunde</span></label>
+<label><input type="checkbox" name="build"><span data-en="Choose an Android build you are authorized to test">Alege un build Android pe care ai dreptul să-l testezi</span></label>
+<div class="checklist-actions"><p data-checklist-status role="status"></p><button type="button" class="button secondary" data-checklist-reset data-en="Reset checklist">Resetează lista</button></div>
+</form>
+</section>
 </main>
 <footer class="site-end"><div class="wrap site-end-inner"><a class="brand" href="/" data-local-link>Matrix Runner</a><nav aria-label="Documente" data-en-aria="Policies"><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></div></footer></body></html>
