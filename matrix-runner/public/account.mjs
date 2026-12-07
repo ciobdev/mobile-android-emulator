@@ -30,7 +30,7 @@ const messages = {
   'auth/too-many-requests': t('Prea multe încercări. Revino mai târziu.', 'Too many attempts. Try again later.'),
   'auth/popup-blocked': t('Permite ferestrele pop-up sau conectează-te cu e-mailul.', 'Allow pop-ups or use email to sign in.'),
   'auth/popup-closed-by-user': t('Autentificarea nu a fost finalizată.', 'Sign-in was not completed.'),
-  'auth/account-exists-with-different-credential': t('Folosește metoda cu care ai intrat prima dată.', 'Use the sign-in method you first used.'),
+  'auth/account-exists-with-different-credential': t('Adresa are deja un cont. Intră cu Google sau cu e-mail și parolă, apoi mergi la Securitate → Conectează GitHub.', 'This email already has an account. Sign in with Google or email and password, then go to Security → Connect GitHub.'),
   'auth/credential-already-in-use': t('Metoda aceasta este legată de alt cont Matrix Runner.', 'This sign-in method is connected to another Matrix Runner account.'),
   'auth/email-already-in-use': t('Acea adresă este deja folosită de alt cont. Nu am mutat date între conturi.', 'That email is already in use by another account. No account data was moved.'),
   'auth/provider-already-linked': t('Metoda este deja conectată.', 'That sign-in method is already connected.'),
@@ -258,6 +258,8 @@ async function boot() {
     const { user: linked } = await a.linkWithPopup(user, provider);
     if (!current(linked)) return;
     renderMethods(linked);
+    await a.getIdToken(linked, true);
+    if (!current(linked)) return;
     privateGitHub.setUser(null);
     privateGitHub.setUser(linked);
     report(t('Metoda a fost conectată la contul tău.', 'The sign-in method was connected to your account.'), 'provider-status');
