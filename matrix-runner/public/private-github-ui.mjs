@@ -11,9 +11,10 @@ export function createPrivateGitHubUi(section, {language, getToken, isCurrent}) 
   if (!section) return {setUser:noData};
   const get=key=>section.querySelector('[data-import-'+key+']');
   const status=get('status'), install=get('install'), privatePicker=get('private-picker'), select=get('repo');
+  const search=get('search'), filter=get('filter'), count=get('count');
   const publicForm=get('public-form'), publicInput=get('public-repo'), results=get('results');
   const t=(ro,en)=>language==='en'?en:ro;
-  let user, active, selected;
+  let user, active, selected, repositories=[];
   const message=(ro,en)=>{status.textContent=t(ro,en);};
   function el(tag, value) {
     const node=document.createElement(tag);
@@ -46,16 +47,40 @@ export function createPrivateGitHubUi(section, {language, getToken, isCurrent}) 
   function showError(error,request) {
     if (!current(request) || error.name==='AbortError') return;
     if (error.message==='installation_required') return message('Instalează aplicația GitHub, apoi reîncarcă lista.','Install the GitHub App, then refresh the list.');
-    if (error.message==='select_repositories') return message('În GitHub, acordă acces doar la repo-urile selectate.','In GitHub, grant access only to selected repositories.');
+    if (error.message==='select_repositories') return message('Serverul de import nu acceptă încă accesul la toate repo-urile.','The import server does not yet support all-repository access.');
+    if (error.message==='installation_not_authorized' || error.message==='github_identity_mismatch') return message('Instalarea trebuie să fie activă pe contul personal GitHub conectat.','The installation must be active on your linked personal GitHub account.');
+    if (error.message==='verified_sign_in_required' || error.message==='link_github') return message('Reconectează-te cu un cont verificat și verifică asocierea GitHub.','Sign in again with a verified account and check the GitHub connection.');
     if (error.message==='github_rate_limit') return message('GitHub a limitat cererile. Reîncearcă mai târziu.','GitHub rate limited the requests. Try again later.');
     if (error.message==='repository_not_found') return message('Repo-ul nu a fost găsit sau nu ai acces.','Repository not found or access is unavailable.');
     if (error.message==='invalid_repository') return message('Folosește formatul owner/repo.','Use the owner/repo format.');
     message('Importul nu este disponibil acum. Reîncearcă mai târziu.','Import is unavailable right now. Try again later.');
   }
+  function renderRepoChoices() {
+    const query=search.value.trim().toLowerCase();
+    const visible=repositories.filter(item=>item.fullName.toLowerCase().includes(query) &&
+      (filter.value==='all' || item.private===(filter.value==='private')));
+    const previous=select.value;
+    select.replaceChildren(new Option(t('Alege un repo','Choose a repository'),''));
+    for (const entry of visible) {
+      const label=entry.fullName+(entry.private ? t(' (privat)',' (private)') : '');
+      select.add(new Option(label,String(entry.id)));
+    }
+    select.disabled=visible.length===0;
+    count.textContent=visible.length
+      ? t(visible.length+' din '+repositories.length+' repo-uri',visible.length+' of '+repositories.length+' repositories')
+      : t('Niciun repo nu corespunde filtrelor.','No repositories match the filters.');
+    if (visible.some(entry=>String(entry.id)===previous)) select.value=previous;
+    else if (previous && selected?.id) {
+      begin();
+      selected=null;
+      message('Alege un repo pentru a-i vedea APK-urile.','Choose a repository to see its APKs.');
+    }
+  }
   async function refresh() {
     if (!user || !isCurrent(user)) return;
     const request=begin();
-    select.replaceChildren(new Option(t('Alege un repo','Choose a repository'),''));
+    repositories=[]; selected=null; count.textContent='';
+    select.replaceChildren();
     privatePicker.hidden=true; install.hidden=true;
     message('Verific accesul GitHub…','Checking GitHub access…');
     try {
@@ -65,13 +90,23 @@ export function createPrivateGitHubUi(section, {language, getToken, isCurrent}) 
       if (!flags.githubLinked) return message('Conectează GitHub din Securitate pentru repo-uri private.','Connect GitHub in Security to view private repositories.');
       const installUrl=safeGitHubUrl(flags.installUrl);
       if (installUrl) { install.href=installUrl; install.hidden=false; }
-      const {repositories,truncated}=await api('repositories',null,request);
-      if (!current(request)) return;
-      for (const entry of repositories) select.add(new Option(entry.fullName,String(entry.id)));
+      const entries=new Map();
+      let page=1, truncated;
+      for (;;) {
+        const data=await api('repositories',{page:String(page)},request);
+        if (!current(request)) return;
+        for (const entry of data.repositories) entries.set(entry.id,entry);
+        truncated=data.truncated;
+        if (data.nextPage!==page+1 || page>=9999) break;
+        page=data.nextPage;
+        message('Se încarcă repo-urile GitHub ('+entries.size+')…','Loading GitHub repositories ('+entries.size+')…');
+      }
+      repositories=[...entries.values()].sort((a,b)=>a.fullName.localeCompare(b.fullName));
+      renderRepoChoices();
       privatePicker.hidden=repositories.length===0;
-      if (!repositories.length) message('Nu ai selectat niciun repo în GitHub.','No repositories selected in GitHub.');
-      else if (truncated) message('Sunt afișate primele 100 de repo-uri.','Showing the first 100 repositories.');
-      else message('Alege un repository sau caută artefacte publice.','Choose a repository or look up public artifacts.');
+      if (truncated) message('Lista de repo-uri este incompletă.','The repository list is incomplete.');
+      else if (!repositories.length) message('Aplicația nu are acces la niciun repo din contul tău personal.','The app has access to no repositories in your personal account.');
+      else message('Alege un repo pentru a-i vedea APK-urile.','Choose a repository to see its APKs.');
     } catch (error) { showError(error,request); }
   }
   function renderReleases(items) {
@@ -122,6 +157,8 @@ export function createPrivateGitHubUi(section, {language, getToken, isCurrent}) 
     const failure=data.find(item=>item.status==='rejected');
     if (failure) showError(failure.reason,request);
   }
+  search.addEventListener('input',renderRepoChoices);
+  filter.addEventListener('change',renderRepoChoices);
   get('refresh').addEventListener('click',()=>void refresh());
   select.addEventListener('change',()=>{ if (select.value) void lookup({id:select.value}); });
   publicForm.addEventListener('submit',event=>{
@@ -133,6 +170,8 @@ export function createPrivateGitHubUi(section, {language, getToken, isCurrent}) 
     active?.abort(); active=null; selected=null; user=next;
     section.hidden=!user;
     privatePicker.hidden=true; install.hidden=true;
+    repositories=[]; select.replaceChildren(); count.textContent=''; search.value=''; filter.value='all';
+    install.removeAttribute('href');
     publicForm.reset(); results.replaceChildren(); status.textContent='';
     if (user) void refresh();
   }};
