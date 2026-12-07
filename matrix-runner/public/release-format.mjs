@@ -17,3 +17,13 @@ export function normalizeReleases(releases){
   assets:(Array.isArray(r.assets)?r.assets:[]).filter(a=>a.state==='uploaded'&&typeof a.name==='string'&&/\.apk$/i.test(a.name)).map(a=>{let url=null;try{let u=new URL(a.browser_download_url);if(u.origin==='https://github.com'&&u.pathname.includes('/releases/download/')&&!u.username&&!u.password)url=u.href;}catch{}return {name:a.name,url,size:Number(a.size)};}).filter(a=>a.url)
  })).filter(r=>r.assets.length);
 }
+
+export function filterReleaseRows(releases, query) {
+ const term = query.trim().toLowerCase();
+ if (!term) return releases;
+ return releases.flatMap(row => {
+  if (row.tag.toLowerCase().includes(term)) return [row];
+  const assets = row.assets.filter(asset => asset.name.toLowerCase().includes(term));
+  return assets.length ? [{...row, assets}] : [];
+ });
+}

@@ -3,6 +3,7 @@
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/account.css">
 <link rel="stylesheet" href="/project-pages.css">
 <script type="module" src="/account-ui.mjs"></script>
+<script type="module" src="/account-appearance.mjs"></script>
 <script type="module" src="/account.mjs"></script></head><body class="site-shell utility account">
 <a href="#main" class="skip" data-en="Skip to content">Sari la conținut</a>
 <header class="site-chrome"><div class="wrap site-chrome-inner"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="36" height="36" alt="">Matrix Runner</a><nav class="site-nav" aria-label="Navigare principală" data-en-aria="Main navigation"><a href="/" data-local-link data-en="Home">Acasă</a><a href="/setup.html" data-local-link data-en="Setup">Instalare</a><a href="/help.html" data-local-link data-en="Help">Ajutor</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link data-en="Account" aria-current="page">Cont</a></nav><nav class="site-language" aria-label="Limba" data-en-aria="Language"><a href="?lang=ro" data-lang="ro" lang="ro" aria-label="Română">RO</a><a href="?lang=en" data-lang="en" lang="en" aria-label="English">EN</a></nav></div></header>
@@ -127,6 +128,17 @@
 <button class="button secondary" type="button" data-withdraw-consent hidden data-en="Withdraw consent">Retrage acordul</button></div>
 <p data-contact-status role="status" aria-live="polite"></p>
 </form>
+<section class="account-settings-block" aria-labelledby="appearance-heading">
+<h3 id="appearance-heading" data-en="Display on this browser">Afișare în acest browser</h3>
+<p class="muted" data-en="These settings stay on this browser. They do not change your profile or other devices.">Setările rămân aici. Nu modifică profilul sau celelalte dispozitive.</p>
+<form class="utility-form appearance-form" data-appearance-form>
+<label class="field"><span data-en="Spacing">Spațiere</span><select name="density"><option value="comfortable" data-en="Comfortable">Lejeră</option><option value="compact" data-en="Compact">Compactă</option></select></label>
+<label class="field"><span data-en="Text size">Mărimea textului</span><select name="textSize"><option value="standard" data-en="Standard">Standard</option><option value="large" data-en="Larger">Mai mare</option></select></label>
+<label class="field"><span data-en="Motion">Animații</span><select name="motion"><option value="system" data-en="Follow system settings">Urmează sistemul</option><option value="reduce" data-en="Reduce motion">Redu animațiile</option></select></label>
+<div class="actions"><button type="button" class="button secondary" data-appearance-reset data-en="Reset display settings">Revino la setările implicite</button></div>
+<p data-appearance-status role="status"></p>
+</form>
+</section>
 </section>
 <section id="releases" class="account-section" data-workspace-panel hidden aria-labelledby="release-heading">
 <div data-release-browser hidden>
@@ -156,19 +168,20 @@
 </div></section>
 <section id="manage-account" data-workspace-panel hidden class="account-section" aria-labelledby="manage-heading">
 <h2 id="manage-heading" data-en="Security">Securitate</h2>
+<p class="account-section-intro" data-en="Manage how you access Matrix Runner and what happens to your account data.">Gestionează cum intri în Matrix Runner și ce se întâmplă cu datele contului.</p>
 <section class="security-methods" data-sign-in-methods hidden aria-labelledby="providers-heading">
 <h3 id="providers-heading" data-en="Sign-in methods">Metode de autentificare</h3>
 <p class="muted" data-en="Connect another sign-in method to this account without creating a new profile.">Conectează o altă metodă de autentificare la acest cont, fără un profil nou.</p>
 <p data-provider-status role="status"></p>
-<div class="actions"><button type="button" class="button secondary" data-link-google hidden data-en="Connect Google">Conectează Google</button>
-<span data-google-connected hidden data-en="Google connected">Google conectat</span>
-<button type="button" class="button secondary" data-link-github hidden data-en="Connect GitHub">Conectează GitHub</button>
-<span data-github-connected hidden data-en="GitHub connected">GitHub conectat</span></div>
+<ul class="provider-list">
+<li><div><strong>Google</strong><p class="muted" data-en="Use the same Matrix Runner account with your Google sign-in.">Intră în același cont Matrix Runner cu autentificarea Google.</p></div><button type="button" class="button secondary" data-link-google hidden data-en="Connect Google">Conectează Google</button><span class="provider-connected" data-google-connected hidden data-en="Connected">Conectat</span></li>
+<li><div><strong>GitHub</strong><p class="muted" data-en="Use GitHub to sign in. Repository access is separate and requires your approval.">Intră cu GitHub. Accesul la repo-uri se acordă separat, doar cu aprobarea ta.</p></div><button type="button" class="button secondary" data-link-github hidden data-en="Connect GitHub">Conectează GitHub</button><span class="provider-connected" data-github-connected hidden data-en="Connected">Conectat</span></li>
+</ul>
 </section>
 
-<div class="account-danger"><h3 data-en="Delete your account">Ștergerea contului</h3>
+<details class="account-danger"><summary data-en="Account deletion options">Opțiuni pentru ștergerea contului</summary>
 <p class="muted" data-en="Deleting your account removes your profile and contact preferences. This action cannot be undone.">Ștergerea contului elimină datele profilului și preferințele de contact. Acțiunea nu poate fi anulată.</p>
 <button class="button secondary danger" type="button" data-delete-account data-en="Delete account">Șterge contul</button>
-</div></section></div></div></div>
+</details></section></div></div></div>
 <noscript><p>Autentificarea necesită JavaScript. / Signing in requires JavaScript.</p></noscript>
 </main><footer class="site-end"><div class="wrap site-end-inner"><a class="brand" href="/" data-local-link>Matrix Runner</a><nav aria-label="Documente" data-en-aria="Policies"><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></div></footer></body></html>

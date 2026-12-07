@@ -15,3 +15,10 @@
 .guide-question p { margin:.25rem 0 0; }
 .guide-note { border-inline-start:2px solid #d4a359; max-width:43rem; margin-block-start:clamp(1.75rem,4vw,3rem); padding-inline-start:1rem; }
 @media (max-width:720px) { .guide-sections { grid-template-columns:1fr; } }
+
+.guide-checklist { border-top: 1px solid var(--line); margin-block-start: 2rem; padding-block-start: 1.65rem; max-width: 46rem }
+.guide-checklist form { display:grid; gap:.3rem }
+.guide-checklist label { min-height:44px; display:flex; align-items:start; gap:.7rem; padding:.55rem .1rem; border-bottom:1px solid var(--line) }
+.guide-checklist input { flex:none; margin-top:.26em; width:1.15rem; height:1.15rem; accent-color:var(--accent) }
+.checklist-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin-block-start:.8rem }
+.checklist-actions p { margin:0; color:var(--muted) }

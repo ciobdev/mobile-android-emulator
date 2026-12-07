@@ -1,3 +1,5 @@
+import './account-appearance.test.mjs';
+import './release-filter.test.mjs';
 import './pending-provider-link.test.mjs';
 import '../github-import/tests/worker.test.mjs';
 import '../github-import/tests/actions-artifacts.test.mjs';
