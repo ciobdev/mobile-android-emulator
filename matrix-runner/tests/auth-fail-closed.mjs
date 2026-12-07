@@ -1,3 +1,4 @@
+import './pending-provider-link.test.mjs';
 import '../github-import/tests/worker.test.mjs';
 import '../github-import/tests/actions-artifacts.test.mjs';
 import './account-navigation.test.mjs';

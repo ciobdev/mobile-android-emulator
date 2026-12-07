@@ -1,3 +1,4 @@
+import { createPendingProviderLink } from './pending-provider-link.mjs';
 import { createPrivateGitHubUi } from './private-github-ui.mjs';
 import { createReleaseBrowser } from './release-browser.mjs';
 import { suggestOAuthName, linkedGitHubId, passwordsMatch } from './account-oauth.mjs';
@@ -69,6 +70,7 @@ async function boot() {
   if ($('#github-sign-in')) $('#github-sign-in').hidden = !github;
   const githubImport = createGitHubImport({ section: state('github-import'), enabled: github, language, onSelect: releases.selectRepository });
 
+  const pendingLink = createPendingProviderLink();
   let busy = false;
   let generation = 0;
   let profile = null;
@@ -244,11 +246,59 @@ async function boot() {
     });
   }
 
+  async function concludeLink(linked) {
+    if (!current(linked)) return;
+    await a.getIdToken(linked, true);
+    if (!current(linked)) return;
+    renderMethods(linked);
+    privateGitHub.setUser(null);
+    privateGitHub.setUser(linked);
+  }
+
+  async function finishPendingLink(user) {
+    if (!current(user)) return;
+    const pending = pendingLink.consume(user);
+    if (pending.state === 'none') return;
+    if (pending.state === 'unverified') return report(t(
+      'Confirmă mai întâi e-mailul contului existent. Apoi putem lega metoda nouă.',
+      'Verify the email on your existing account first. Then we can connect the new method.'
+    ));
+    if (pending.state === 'mismatch') return report(t(
+      'Ai intrat în alt cont. Nu am conectat nicio metodă.',
+      'You signed into a different account. No sign-in method was connected.'
+    ));
+    if (pending.state === 'expired') return report(t(
+      'Cererea de conectare a expirat. Leagă metoda din Securitate.',
+      'The connection request expired. Link the method from Security.'
+    ));
+    if (pending.state === 'already-linked') return report(t('Metoda era deja conectată.', 'That sign-in method was already connected.'), 'provider-status');
+    const { user: linked } = await a.linkWithCredential(user, pending.credential);
+    await concludeLink(linked);
+    if (current(linked)) report(t('Metoda a fost conectată la contul existent.', 'The sign-in method was connected to your existing account.'), 'provider-status');
+  }
+
   async function signInOAuth(provider) {
-    const credential = await a.signInWithPopup(auth, provider);
-    if (!current(credential.user)) return;
-    suggestion = { uid: credential.user.uid, info: a.getAdditionalUserInfo(credential) };
-    applySuggestedName(credential.user);
+    let result;
+    try {
+      result = await a.signInWithPopup(auth, provider);
+    } catch (error) {
+      if (error.code !== 'auth/account-exists-with-different-credential') throw error;
+      const isGithub = provider.providerId === 'github.com';
+      const parser = isGithub ? a.GithubAuthProvider : a.GoogleAuthProvider;
+      let credential;
+      try { credential = parser.credentialFromError(error); } catch { credential = null; }
+      if (!pendingLink.remember({providerId:provider.providerId,email:error.customData?.email,credential})) throw error;
+      report(isGithub
+        ? t('Ai deja un cont la această adresă. Intră cu Google sau cu e-mail și parolă ca să conectăm GitHub la același cont.',
+            'You already have an account for this email. Sign in with Google or email and password to connect GitHub to the same account.')
+        : t('Ai deja un cont la această adresă. Intră cu GitHub sau cu e-mail și parolă ca să conectăm Google la același cont.',
+            'You already have an account for this email. Sign in with GitHub or email and password to connect Google to the same account.'));
+      return;
+    }
+    if (!current(result.user)) return;
+    suggestion = { uid: result.user.uid, info: a.getAdditionalUserInfo(result) };
+    applySuggestedName(result.user);
+    await finishPendingLink(result.user);
   }
   bind('#google-sign-in','click',() => signInOAuth(new a.GoogleAuthProvider()));
   async function linkOAuth(provider) {
@@ -257,11 +307,8 @@ async function boot() {
     report('', 'provider-status');
     const { user: linked } = await a.linkWithPopup(user, provider);
     if (!current(linked)) return;
-    renderMethods(linked);
-    await a.getIdToken(linked, true);
+    await concludeLink(linked);
     if (!current(linked)) return;
-    privateGitHub.setUser(null);
-    privateGitHub.setUser(linked);
     report(t('Metoda a fost conectată la contul tău.', 'The sign-in method was connected to your account.'), 'provider-status');
   }
   bind('[data-link-google]','click',() => linkOAuth(new a.GoogleAuthProvider()), 'provider-status');
@@ -270,8 +317,9 @@ async function boot() {
     bind('[data-link-github]','click',() => linkOAuth(new a.GithubAuthProvider()), 'provider-status');
   }
   bind('#email-sign-in','submit',async form => {
-    await a.signInWithEmailAndPassword(auth, formValue(form,'email').trim(), formValue(form,'password'));
+    const {user} = await a.signInWithEmailAndPassword(auth, formValue(form,'email').trim(), formValue(form,'password'));
     form.reset();
+    await finishPendingLink(user);
   });
   bind('#email-sign-up','submit',async form => {
     const password = formValue(form,'password');
@@ -308,8 +356,9 @@ async function boot() {
     if (!current(user)) return;
     await a.getIdToken(user, true);
     await renderUser(user);
+    await finishPendingLink(user);
   });
-  bind('[data-sign-out]','click',() => a.signOut(auth));
+  bind('[data-sign-out]','click',() => { pendingLink.clear(); return a.signOut(auth); });
   bind('[data-edit-profile]','click',async () => { if (profile) { applyProfile(); profilePanel(true); } });
   bind('[data-cancel-profile]','click',async () => { if (editing) { applyProfile(); profilePanel(false); } });
 
