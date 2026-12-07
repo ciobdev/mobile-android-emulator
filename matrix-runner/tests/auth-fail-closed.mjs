@@ -2,6 +2,8 @@
 import './account-validation.test.mjs';
 import './release-format.mjs';
 import './release-access.test.mjs';
+import './account-oauth.test.mjs';
+import './github-repo-import.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 test('disabled without a dedicated project', async () => {
@@ -14,3 +16,4 @@ test('disabled without a dedicated project', async () => {
   assert.equal(elements['auth-user'].hidden,true);
   assert.match(elements['auth-status'].textContent,/nu sunt încă disponibile/);
 });
+

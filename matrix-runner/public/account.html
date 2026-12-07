@@ -27,7 +27,7 @@
 </details>
 <details name="account-method">
 <summary data-en="Create an account">Creează un cont</summary>
-<form id="email-sign-up" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="email" required></label><label class="field"><span data-en="Password">Parolă</span><input type="password" id="new-account-password" name="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-requirements" required></label>
+<form id="email-sign-up" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="email" required></label><label class="field"><span data-en="Password">Parolă</span><input type="password" id="new-account-password" name="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-requirements" required></label><label class="field"><span data-en="Confirm password">Confirmă parola</span><input type="password" name="passwordConfirmation" autocomplete="new-password" minlength="12" maxlength="128" required></label>
 <small id="password-requirements" class="muted" data-en="12–128 characters, with at least one uppercase letter, one lowercase letter, one number and one symbol.">12–128 de caractere, cu cel puțin o majusculă, o minusculă, o cifră și un simbol.</small>
 <button class="button primary" type="submit" data-en="Create account">Creează contul</button></form>
 </details>
@@ -86,6 +86,11 @@
 <section class="pr-narrow" data-release-browser hidden aria-labelledby="release-heading">
 <h2 id="release-heading" data-en="APK releases">Versiuni APK</h2>
 <p class="pr-lead" data-en="Find APKs attached to public GitHub releases, grouped by tag.">Găsește APK-urile atașate la release-urile publice GitHub, grupate după tag.</p>
+<div data-github-import hidden>
+<button type="button" class="button secondary" data-link-github hidden data-en="Link GitHub">Conectează GitHub</button>
+<p data-github-status role="status"></p>
+<label class="field" data-github-picker hidden><span data-en="Your public repositories">Repo-urile tale publice</span><select data-github-repositories></select></label>
+</div>
 <form id="release-form" class="pr-query"><label for="repository" data-en="Public GitHub repository">Repository GitHub public</label><div><input id="repository" name="repository" type="text" maxlength="160" placeholder="owner/repo" required autocomplete="off" spellcheck="false"><button class="button primary" type="submit" data-en="Find releases">Caută versiuni</button></div></form>
 <p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
 <button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>

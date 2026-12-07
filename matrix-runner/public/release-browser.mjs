@@ -2,7 +2,7 @@ import {parseRepo,normalizeReleases} from './release-format.mjs';
 
 // This gates the account UI, not the underlying public GitHub data.
 export function createReleaseBrowser(section, language) {
-  if (!section) return { setUser() {} };
+  if (!section) return { setUser() {}, selectRepository() {} };
   const eng=language==='en';
   const form=section.querySelector('#release-form'), input=section.querySelector('#repository');
   const status=section.querySelector('#release-status'), list=section.querySelector('#release-results'), more=section.querySelector('#more-releases');
@@ -60,5 +60,10 @@ export function createReleaseBrowser(section, language) {
     section.hidden = !uid;
   }
   setUser(null);
-  return { setUser };
+  function selectRepository(fullName) {
+    if (!uid || !parseRepo(fullName)) return;
+    input.value = fullName;
+    form.requestSubmit();
+  }
+  return { setUser, selectRepository };
 }

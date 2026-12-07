@@ -1,4 +1,6 @@
 import { createReleaseBrowser } from './release-browser.mjs';
+import { suggestOAuthName, linkedGitHubId, passwordsMatch } from './account-oauth.mjs';
+import { createGitHubImport } from './github-import-ui.mjs';
 import { firebaseConfig } from './firebase-config.mjs';
 import { countryOptions, validPassword, profileValues, contactVersion } from './account-validation.mjs';
 
@@ -62,6 +64,7 @@ async function boot() {
   const db = dbApi.getFirestore(app);
   const github = firebaseConfig.githubSignInEnabled === true;
   if ($('#github-sign-in')) $('#github-sign-in').hidden = !github;
+  const githubImport = createGitHubImport({ section: state('github-import'), enabled: github, language, onSelect: releases.selectRepository });
 
   let busy = false;
   let generation = 0;
@@ -69,6 +72,11 @@ async function boot() {
   let profileLoaded = false;
   let consentLoaded = false;
   let editing = false;
+  let suggestion = null;
+  const editedNames = new Set();
+  for (const key of ['givenName','familyName']) {
+    profileForm?.elements.namedItem(key)?.addEventListener('input', () => editedNames.add(key));
+  }
   const current = user => !!user && auth.currentUser?.uid === user.uid;
   const profileRef = user => dbApi.doc(db, 'matrixRunnerProfiles', user.uid);
   const contactRef = user => dbApi.doc(db, 'matrixRunnerContact', user.uid);
@@ -83,6 +91,15 @@ async function boot() {
       if (![...blankOption.options].some(option => option.value === item.code)) {
         blankOption.append(new Option(`${item.name} (+${item.callingCode})`, item.code));
       }
+    }
+  }
+
+  function applySuggestedName(user) {
+    if (!profileLoaded || profile || !current(user)) return;
+    const values = suggestOAuthName(user, suggestion?.uid === user.uid ? suggestion.info : null);
+    for (const key of ['givenName','familyName']) {
+      const field = profileForm?.elements.namedItem(key);
+      if (field && !editedNames.has(key) && values[key]) field.value = values[key];
     }
   }
 
@@ -139,7 +156,11 @@ async function boot() {
     consentLoaded = false;
     applyProfile();
     applyConsent(null);
+    if (user?.uid !== suggestion?.uid) suggestion = null;
+    if (!user || profileForm?.dataset.user !== user.uid) editedNames.clear();
+    if (profileForm) profileForm.dataset.user = user?.uid ?? '';
     releases.setUser(user);
+    githubImport.setIdentity(user?.emailVerified && user.email ? { uid: user.uid, githubId: linkedGitHubId(user) } : null);
     show('account-guest', !user);
     show('account-user', !!user);
     show('account-verify', !!user && !user.emailVerified);
@@ -172,6 +193,7 @@ async function boot() {
     profile = userProfile.data() ?? null;
     profileLoaded = true;
     applyProfile();
+    applySuggestedName(user);
     profilePanel(false);
     const [consent, machineRows] = await Promise.allSettled([
       dbApi.getDocFromServer(contactRef(user)), fetchMachines(user),
@@ -202,8 +224,23 @@ async function boot() {
     });
   }
 
-  bind('#google-sign-in','click',() => a.signInWithPopup(auth, new a.GoogleAuthProvider()));
-  if (github) bind('#github-sign-in','click',() => a.signInWithPopup(auth, new a.GithubAuthProvider()));
+  async function signInOAuth(provider) {
+    const credential = await a.signInWithPopup(auth, provider);
+    if (!current(credential.user)) return;
+    suggestion = { uid: credential.user.uid, info: a.getAdditionalUserInfo(credential) };
+    applySuggestedName(credential.user);
+  }
+  bind('#google-sign-in','click',() => signInOAuth(new a.GoogleAuthProvider()));
+  if (github) {
+    bind('#github-sign-in','click',() => signInOAuth(new a.GithubAuthProvider()));
+    bind('[data-link-github]','click',async () => {
+      const user = auth.currentUser;
+      if (!user?.emailVerified || !user.email) return;
+      const credential = await a.linkWithPopup(user, new a.GithubAuthProvider());
+      if (!current(credential.user)) return;
+      githubImport.setIdentity({ uid: credential.user.uid, githubId: linkedGitHubId(credential.user) });
+    }, 'github-status');
+  }
   bind('#email-sign-in','submit',async form => {
     await a.signInWithEmailAndPassword(auth, formValue(form,'email').trim(), formValue(form,'password'));
     form.reset();
@@ -211,6 +248,10 @@ async function boot() {
   bind('#email-sign-up','submit',async form => {
     const password = formValue(form,'password');
     if (!validPassword(password)) return report(passwordMessage);
+    if (!passwordsMatch(password, formValue(form,'passwordConfirmation'))) {
+      form.elements.namedItem('passwordConfirmation')?.focus();
+      return report(t('Parolele nu coincid.', 'The passwords do not match.'));
+    }
     const { user } = await a.createUserWithEmailAndPassword(auth, formValue(form,'email').trim(), password);
     form.reset();
     try {
