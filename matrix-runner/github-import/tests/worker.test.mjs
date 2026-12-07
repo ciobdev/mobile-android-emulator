@@ -96,3 +96,44 @@ test('Firebase identity verifies signature and project, and refuses forged token
   assert.equal(await identity(request(data+'.'+sig),fetchImpl),'123');
   await assert.rejects(identity(request(head+'.'+json64({...claims,sub:'changed'})+'.'+sig),fetchImpl),/Bad signature/);
 });
+
+test('unavailable Firebase keys are not reported as an unverified email',async()=>{
+  const header=json64({alg:'RS256',kid:'intended-rotation-key'});
+  const request=new Request(root+'status',{headers:{Authorization:'Bearer '+header+'.e30.AA'}});
+  let calls=0;
+  const h=createHandler({fetchImpl:async url=>{
+    assert.match(url,/^https:\/\/www[.]googleapis[.]com\//);
+    calls++;
+    return Response.json({}, {status:503});
+  }});
+  const first=await h(request,env);
+  assert.equal(first.status,503);
+  assert.deepEqual(await first.json(),{error:'auth_verifier_unavailable'});
+  assert.equal((await h(request,env)).status,503);
+  assert.equal(calls,1);
+});
+test('unknown signing key refreshes the cached Google key set once',async()=>{
+  const {mock}=await import('node:test');
+  const at=new Date();
+  mock.timers.enable({apis:['Date'],now:at});
+  try {
+    const alg={name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'};
+    const key=await crypto.subtle.generateKey(alg,true,['sign','verify']);
+    const jwk=await crypto.subtle.exportKey('jwk',key.publicKey);
+    const now=Math.floor(at.getTime()/1000);
+    const claims={iss:'https://securetoken.google.com/matrix-runner',aud:'matrix-runner',sub:'test',iat:now-5,exp:now+60,auth_time:now-5,email_verified:true,firebase:{identities:{'github.com':['123']}}};
+    const request=async kid=>{
+      const data=json64({alg:'RS256',kid})+'.'+json64(claims);
+      const sig=encode(await crypto.subtle.sign(alg.name,key.privateKey,new TextEncoder().encode(data)));
+      return new Request(root+'status',{headers:{Authorization:'Bearer '+data+'.'+sig}});
+    };
+    let calls=0;
+    const fetchImpl=async()=>Response.json({keys:[{...jwk,kid:++calls===1?'old':'new'}]},{headers:{'cache-control':'max-age=300'}});
+    assert.equal(await identity(await request('old'),fetchImpl),'123');
+    await assert.rejects(identity(await request('new'),fetchImpl),/Unknown key/);
+    assert.equal(calls,1);
+    mock.timers.tick(15001);
+    assert.equal(await identity(await request('new'),fetchImpl),'123');
+    assert.equal(calls,2);
+  } finally { mock.timers.reset(); }
+});

@@ -85,7 +85,7 @@ async function boot() {
   }
   const current = user => !!user && auth.currentUser?.uid === user.uid;
   const privateGitHub = createPrivateGitHubUi(state('private-github'), {
-    language, isCurrent: current, getToken: user => a.getIdToken(user),
+    language, isCurrent: current, getToken: (user, force) => a.getIdToken(user, force),
   });
   const teamsUi=createTeamsUi($('#teams'),{sdk:dbApi,db,language,isCurrent:current});
   const profileRef = user => dbApi.doc(db, 'matrixRunnerProfiles', user.uid);
@@ -352,14 +352,28 @@ async function boot() {
     await a.sendEmailVerification(user, emailAction);
     report(t('E-mail de confirmare trimis.', 'Verification email sent.'));
   });
-  bind('[data-email-check]','click',async () => {
-    const user = auth.currentUser;
-    if (!user) return;
-    await a.reload(user);
-    if (!current(user)) return;
-    await a.getIdToken(user, true);
-    await renderUser(user);
-    await finishPendingLink(user);
+  let verificationPending=false;
+  async function checkEmailVerification(announce) {
+    const user=auth.currentUser;
+    if (!user || verificationPending) return;
+    verificationPending=true;
+    try {
+      await a.reload(user);
+      if (!current(user)) return;
+      if (!user.emailVerified) {
+        if (announce) report(t('Firebase încă nu vede confirmarea. Termină verificarea din e-mail și încearcă din nou.','Firebase has not confirmed the address yet. Complete verification in the email and try again.'));
+        return;
+      }
+      await a.getIdToken(user,true);
+      if (!current(user)) return;
+      report('');
+      await renderUser(user);
+      await finishPendingLink(user);
+    } finally { verificationPending=false; }
+  }
+  bind('[data-email-check]','click',()=>checkEmailVerification(true));
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden && auth.currentUser?.emailVerified===false) void checkEmailVerification(false).catch(()=>{});
   });
   bind('[data-sign-out]','click',() => { pendingLink.clear(); return a.signOut(auth); });
   bind('[data-edit-profile]','click',async () => { if (profile) { applyProfile(); profilePanel(true); } });

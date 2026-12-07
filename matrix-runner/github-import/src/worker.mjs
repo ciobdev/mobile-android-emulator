@@ -1,4 +1,4 @@
-import { identity } from './identity.mjs';
+import { identity, AuthVerifierUnavailable } from './identity.mjs';
 import { appJwt, Fault, github, installationFor, installationToken, releaseApks, repoIdValue, repoParts, repository, repositoryPage, installedRepositories } from './github.mjs';
 import { listActionArtifacts } from './actions-artifacts.mjs';
 const HOST='mobile-emulator.thrivesolution.ro';
@@ -8,7 +8,10 @@ const reply=(status,data)=>Response.json(data,{status,headers:{
   'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'
 }});
 
-export function createHandler({readIdentity=identity, signApp=appJwt, fetchImpl=fetch}={}) {
+// Preserve the Worker runtime's global fetch receiver for upstream calls.
+const runtimeFetch=(url,options)=>fetch(url,options);
+
+export function createHandler({readIdentity=identity, signApp=appJwt, fetchImpl=runtimeFetch}={}) {
   return async function handle(request,env) {
     const url=new URL(request.url);
     const route=url.pathname.slice(PREFIX.length);
@@ -18,7 +21,10 @@ export function createHandler({readIdentity=identity, signApp=appJwt, fetchImpl=
     if (request.headers.has('Origin') && request.headers.get('Origin')!=='https://'+HOST) return reply(403,{error:'origin'});
     let linked;
     try { linked=await readIdentity(request,fetchImpl); }
-    catch { return reply(401,{error:'verified_sign_in_required'}); }
+    catch (error) {
+      if (error instanceof AuthVerifierUnavailable) return reply(503,{error:'auth_verifier_unavailable'});
+      return reply(401,{error:'verified_sign_in_required'});
+    }
     const configured=slugPattern.test(env.GITHUB_APP_SLUG??'') && !!env.GITHUB_APP_CLIENT_ID && !!env.GITHUB_APP_PRIVATE_KEY;
     const safeInstallUrl=configured?'https://github.com/apps/'+env.GITHUB_APP_SLUG+'/installations/new':null;
     const artifact=url.searchParams.get('artifact');

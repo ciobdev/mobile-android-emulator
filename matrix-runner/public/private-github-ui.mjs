@@ -35,10 +35,14 @@ export function createPrivateGitHubUi(section, {language, getToken, isCurrent}) 
   function current(request) {return active===request && !request.signal.aborted && user && isCurrent(user);}
   async function api(route, args, request) {
     const signedIn=user;
-    const token=await getToken(signedIn);
-    if (!current(request) || user!==signedIn) throw new DOMException('Aborted','AbortError');
     const url=prefix+route+(args ? '?'+new URLSearchParams(args) : '');
-    const response=await fetch(url,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:request.signal,redirect:'error'});
+    const send=async force=>{
+      const token=await getToken(signedIn,force);
+      if (!current(request) || user!==signedIn) throw new DOMException('Aborted','AbortError');
+      return fetch(url,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},cache:'no-store',signal:request.signal,redirect:'error'});
+    };
+    let response=await send(false);
+    if (response.status===401 && route==='status' && current(request)) response=await send(true);
     let data;
     try { data=await response.json(); } catch { throw new Error('not_ready'); }
     if (!response.ok) throw new Error(data.error??'not_ready');
@@ -49,7 +53,9 @@ export function createPrivateGitHubUi(section, {language, getToken, isCurrent}) 
     if (error.message==='installation_required') return message('Instalează aplicația GitHub, apoi reîncarcă lista.','Install the GitHub App, then refresh the list.');
     if (error.message==='select_repositories') return message('Serverul de import nu acceptă încă accesul la toate repo-urile.','The import server does not yet support all-repository access.');
     if (error.message==='installation_not_authorized' || error.message==='github_identity_mismatch') return message('Instalarea trebuie să fie activă pe contul personal GitHub conectat.','The installation must be active on your linked personal GitHub account.');
-    if (error.message==='verified_sign_in_required' || error.message==='link_github') return message('Reconectează-te cu un cont verificat și verifică asocierea GitHub.','Sign in again with a verified account and check the GitHub connection.');
+    if (error.message==='verified_sign_in_required') return message('Serverul nu a putut valida sesiunea după reînnoire. Reîncarcă pagina; asocierea GitHub nu trebuie refăcută.','The server could not validate the refreshed session. Reload the page; you do not need to link GitHub again.');
+    if (error.message==='auth_verifier_unavailable') return message('Verificarea sesiunii este temporar indisponibilă. Reîncearcă lista în câteva momente.','Sign-in verification is temporarily unavailable. Try refreshing the list in a moment.');
+    if (error.message==='link_github') return message('Contul Matrix Runner nu are GitHub asociat. Deschide Securitate → Conectează GitHub.','Your Matrix Runner account is not linked to GitHub. Open Security → Connect GitHub.');
     if (error.message==='github_rate_limit') return message('GitHub a limitat cererile. Reîncearcă mai târziu.','GitHub rate limited the requests. Try again later.');
     if (error.message==='repository_not_found') return message('Repo-ul nu a fost găsit sau nu ai acces.','Repository not found or access is unavailable.');
     if (error.message==='invalid_repository') return message('Folosește formatul owner/repo.','Use the owner/repo format.');
