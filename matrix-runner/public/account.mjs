@@ -1,3 +1,4 @@
+import { createTeamsUi } from './teams-ui.mjs';
 import { createPendingProviderLink } from './pending-provider-link.mjs';
 import { createPrivateGitHubUi } from './private-github-ui.mjs';
 import { createReleaseBrowser } from './release-browser.mjs';
@@ -86,6 +87,7 @@ async function boot() {
   const privateGitHub = createPrivateGitHubUi(state('private-github'), {
     language, isCurrent: current, getToken: user => a.getIdToken(user),
   });
+  const teamsUi=createTeamsUi($('#teams'),{sdk:dbApi,db,language,isCurrent:current});
   const profileRef = user => dbApi.doc(db, 'matrixRunnerProfiles', user.uid);
   const contactRef = user => dbApi.doc(db, 'matrixRunnerContact', user.uid);
   const machines = user => dbApi.collection(db, 'matrixRunnerUsers', user.uid, 'machines');
@@ -180,6 +182,7 @@ async function boot() {
     if (!user || profileForm?.dataset.user !== user.uid) editedNames.clear();
     if (profileForm) profileForm.dataset.user = user?.uid ?? '';
     releases.setUser(user);
+    teamsUi.setUser(user?.emailVerified && user.email ? user : null);
     privateGitHub.setUser(user?.emailVerified && user.email ? user : null);
     report('', 'provider-status');
     renderMethods(user);

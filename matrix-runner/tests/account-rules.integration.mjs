@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, writeBatch, where, collectionGroup } from 'firebase/firestore';
 
 let emu;
 const profile = (uid, db) => doc(db, 'matrixRunnerProfiles', uid);
@@ -74,4 +74,65 @@ test('machines are trusted-writer only, and collection reads are bounded and own
   await assertFails(getDocs(query(machines('owner',account('owner','password',false)), limit(1))));
   await assertFails(setDoc(doc(machines('owner',owner), 'forged-host'), { label:'Fake' }));
   await assertFails(deleteDoc(doc(machines('owner',owner),'test-host')));
+});
+
+const teamRef = (db,id='alpha')=>doc(db,'matrixRunnerTeams',id);
+const teamMembers = 'matrixRunnerTeamMemberships';
+const memberRef = (db,uid,id='alpha')=>doc(db,'matrixRunnerTeams',id,teamMembers,uid);
+const machineRef = (db,id,team='alpha')=>doc(db,'matrixRunnerTeams',team,'machines',id);
+const grant = (uid,role,machineId='',teamId='alpha')=>({uid,teamId,role,machineId});
+const reqRef = (db,machine,id='sample')=>doc(db,'matrixRunnerTeams','alpha','machines',machine,'releaseRequests',id);
+const release = uid => ({
+  requestedBy:uid,version:'v1.2.3',artifactUrl:'https://github.com/alice/app/releases/download/v1.2.3/app.apk',
+  sha256:'a'.repeat(64),state:'awaiting_runner',createdAt:serverTimestamp(),
+});
+test('team roles are tenant scoped, immutable for developers, with server-only settings and status',async()=>{
+  const admin=account('alice'),manager=account('manager'),dev=account('alice-dev'),outsider=account('outsider');
+  await assertFails(setDoc(teamRef(admin),{name:'Alpha Lab',ownerUid:'alice',createdAt:serverTimestamp()}));
+  const batch=writeBatch(admin);
+  batch.set(teamRef(admin),{name:'Alpha Lab',ownerUid:'alice',createdAt:serverTimestamp()});
+  batch.set(memberRef(admin,'alice'),grant('alice','admin'));
+  await assertSucceeds(batch.commit());
+  await emu.withSecurityRulesDisabled(async context=>{
+    const db=context.firestore();
+    await Promise.all([
+      setDoc(machineRef(db,'one'),{label:'Lab One'}),
+      setDoc(machineRef(db,'two'),{label:'Lab Two'}),
+      setDoc(machineRef(db,'outside','beta'),{label:'Other Team'}),
+      setDoc(doc(db,'matrixRunnerTeams','alpha','runnerSettings','one'),{marker:'server-only'}),
+    ]);
+  });
+  await assertSucceeds(setDoc(memberRef(admin,'manager'),grant('manager','manager')));
+  await assertSucceeds(setDoc(memberRef(admin,'alice-dev'),grant('alice-dev','developer','one')));
+  await assertFails(setDoc(memberRef(manager,'outsider'),grant('outsider','manager')));
+  await assertFails(setDoc(memberRef(admin,'outsider'),grant('outsider','developer','outside')));
+  await assertFails(updateDoc(memberRef(dev,'alice-dev'),{role:'manager'}));
+  await assertFails(updateDoc(memberRef(manager,'alice-dev'),{role:'manager',machineId:''}));
+  await assertFails(deleteDoc(memberRef(admin,'alice')));
+  await assertFails(getDoc(teamRef(outsider)));
+  await assertSucceeds(getDoc(teamRef(dev)));
+  await assertFails(getDocs(query(collectionGroup(dev,teamMembers),where('uid','==','manager'),limit(50))));
+  const found=await assertSucceeds(getDocs(query(collectionGroup(dev,teamMembers),where('uid','==','alice-dev'),limit(50))));
+  if (found.size !== 1) throw new Error('Expected only the signed-in member grant');
+  await assertSucceeds(getDoc(machineRef(dev,'one')));
+  await assertFails(getDoc(machineRef(dev,'two')));
+  await assertFails(getDocs(query(collection(dev,'matrixRunnerTeams','alpha','machines'),limit(50))));
+  const settings = db=>doc(db,'matrixRunnerTeams','alpha','runnerSettings','one');
+  await assertFails(getDoc(settings(dev)));
+  await assertFails(updateDoc(settings(dev),{marker:'changed'}));
+  await assertFails(getDoc(settings(manager)));
+  await assertFails(updateDoc(machineRef(dev,'one'),{label:'Changed'}));
+  await assertSucceeds(setDoc(reqRef(dev,'one'),release('alice-dev')));
+  await assertSucceeds(getDoc(reqRef(dev,'one')));
+  await assertFails(setDoc(reqRef(dev,'one','ssh'),{...release('alice-dev'),command:'invalid'}));
+  await assertFails(setDoc(reqRef(dev,'one','settings'),{...release('alice-dev'),env:{debug:true}}));
+  await assertFails(setDoc(reqRef(dev,'one','url'),{...release('alice-dev'),artifactUrl:'https://example.test/a.apk'}));
+  await assertFails(setDoc(reqRef(dev,'two'),release('alice-dev')));
+  await assertFails(updateDoc(reqRef(dev,'one'),{state:'installed'}));
+  await assertSucceeds(updateDoc(memberRef(manager,'alice-dev'),{machineId:'two'}));
+  await assertFails(getDoc(machineRef(dev,'one')));
+  await assertFails(getDoc(reqRef(dev,'one')));
+  await assertSucceeds(getDoc(machineRef(dev,'two')));
+  await assertSucceeds(deleteDoc(memberRef(admin,'alice-dev')));
+  await assertFails(getDoc(machineRef(dev,'two')));
 });

@@ -46,5 +46,102 @@ service cloud.firestore {
       allow get: if verifiedOwner(uid);
       allow list: if verifiedOwner(uid) && request.query.limit <= 50;
     }
+
+    // Team access is tenant-scoped. The desktop agent is not a browser user.
+    function verifiedAccount() {
+      return request.auth != null && verifiedOwner(request.auth.uid);
+    }
+    function teamPath(teamId) {
+      return /databases/$(database)/documents/matrixRunnerTeams/$(teamId);
+    }
+    function memberPath(teamId, uid) {
+      return /databases/$(database)/documents/matrixRunnerTeams/$(teamId)/matrixRunnerTeamMemberships/$(uid);
+    }
+    function machinePath(teamId, machineId) {
+      return /databases/$(database)/documents/matrixRunnerTeams/$(teamId)/machines/$(machineId);
+    }
+    function ownsTeam(teamId) {
+      return verifiedAccount() && get(teamPath(teamId)).data.ownerUid == request.auth.uid;
+    }
+    function isMember(teamId) {
+      return verifiedAccount() && exists(memberPath(teamId, request.auth.uid));
+    }
+    function managesTeam(teamId) {
+      return ownsTeam(teamId) || (isMember(teamId)
+        && get(memberPath(teamId, request.auth.uid)).data.role == 'manager');
+    }
+    function canUseMachine(teamId, machineId) {
+      return isMember(teamId) && get(memberPath(teamId, request.auth.uid)).data.role == 'developer'
+        && get(memberPath(teamId, request.auth.uid)).data.machineId == machineId;
+    }
+    function exactKeys(d, fields) {
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields);
+    }
+    function teamLabel(s) {
+      return s is string && s.size() >= 2 && s.size() <= 80;
+    }
+    function validGrant(d, teamId, uid) {
+      return exactKeys(d,['uid','teamId','role','machineId']) && d.uid == uid && d.teamId == teamId
+        && uid.matches('^[A-Za-z0-9_-]{1,128}$') && (
+          (d.role == 'manager' && d.machineId == '') ||
+          (d.role == 'developer' && d.machineId is string
+            && d.machineId.matches('^[A-Za-z0-9_-]{1,128}$') && exists(machinePath(teamId,d.machineId)))
+        );
+    }
+    function validInitialAdmin(d, teamId, uid) {
+      return exactKeys(d,['uid','teamId','role','machineId']) && d.uid == uid && d.teamId == teamId
+        && d.role == 'admin' && d.machineId == '' && verifiedOwner(uid)
+        && getAfter(teamPath(teamId)).data.ownerUid == uid;
+    }
+    function validReleaseRequest(d) {
+      return exactKeys(d,['requestedBy','version','artifactUrl','sha256','state','createdAt'])
+        && d.requestedBy == request.auth.uid && d.state == 'awaiting_runner'
+        && d.createdAt == request.time && d.version is string && d.version.size() <= 64
+        && d.version.matches('^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$')
+        && d.sha256 is string && d.sha256.matches('^[a-f0-9]{64}$')
+        && d.artifactUrl is string && d.artifactUrl.size() <= 500
+        && d.artifactUrl.matches('^https://github[.]com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.+-]+/[A-Za-z0-9_.+-]+[.]apk$');
+    }
+    // A user only discovers their own team grants. Administrators list a roster on the exact team path below.
+    match /{anyPath=**}/matrixRunnerTeamMemberships/{uid} {
+      allow list: if verifiedAccount() && request.query.limit <= 50 && resource.data.uid == request.auth.uid;
+    }
+    match /matrixRunnerTeams/{teamId} {
+      allow get: if ownsTeam(teamId) || isMember(teamId);
+      allow create: if verifiedAccount() && exactKeys(request.resource.data, ['name','ownerUid','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid && teamLabel(request.resource.data.name)
+        && request.resource.data.createdAt == request.time
+        && getAfter(memberPath(teamId, request.auth.uid)).data.role == 'admin';
+      allow update: if ownsTeam(teamId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && teamLabel(request.resource.data.name);
+      match /matrixRunnerTeamMemberships/{uid} {
+        allow get: if verifiedOwner(uid) || managesTeam(teamId);
+        allow list: if managesTeam(teamId) && request.query.limit <= 50;
+        allow create: if validInitialAdmin(request.resource.data,teamId,uid)
+          || (ownsTeam(teamId) && uid != request.auth.uid && validGrant(request.resource.data,teamId,uid));
+        allow update: if resource.data.role != 'admin' && validGrant(request.resource.data,teamId,uid)
+          && (ownsTeam(teamId) || (managesTeam(teamId) && resource.data.role == 'developer'
+            && request.resource.data.role == 'developer'));
+        allow delete: if ownsTeam(teamId) && resource.data.role != 'admin';
+      }
+      match /machines/{machineId} {
+        // This document contains inventory metadata only, never environment variables or credentials.
+        // No untrusted browser can enroll or alter a runner.
+        allow get: if managesTeam(teamId) || canUseMachine(teamId,machineId);
+        allow list: if managesTeam(teamId) && request.query.limit <= 50;
+        match /releaseRequests/{releaseId} {
+          allow get: if managesTeam(teamId) || (canUseMachine(teamId,machineId) && resource.data.requestedBy == request.auth.uid);
+          allow list: if request.query.limit <= 50 && (managesTeam(teamId)
+            || (canUseMachine(teamId,machineId) && resource.data.requestedBy == request.auth.uid));
+          allow create: if exists(machinePath(teamId,machineId)) && canUseMachine(teamId,machineId)
+            && validReleaseRequest(request.resource.data);
+          // Runner state transitions are server-only. Browser clients never supply commands or environment overrides.
+        }
+      }
+      match /runnerSettings/{machineId} {
+        // Runtime configuration is server-only and must not contain secret values in client-visible documents.
+        allow read, write: if false;
+      }
+    }
   }
 }
