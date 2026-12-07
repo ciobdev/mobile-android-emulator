@@ -47,10 +47,11 @@
 <div class="account-heading"><div><h1 data-en="Your account">Contul tău</h1><p class="account-name" data-profile-name></p><p class="muted" data-account-email></p></div>
 <button class="button secondary" data-sign-out type="button" data-en="Sign out">Deconectare</button></div>
 <section class="verify-panel" data-account-verify hidden aria-labelledby="verify-heading">
-<h2 id="verify-heading" data-en="Verify your email address">Confirmă adresa de e-mail</h2>
-<p data-en="Open the link we sent you, then return to this page.">Deschide linkul pe care ți l-am trimis, apoi revino aici.</p>
+<svg class="verify-mark" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+<h2 id="verify-heading" data-en="Check your inbox">Verifică inboxul</h2>
+<p class="muted" data-en="Open the verification email and select Complete verification. Return here afterwards; you do not need to sign in again.">Deschide e-mailul și apasă „Complete verification”. Apoi revino aici; nu trebuie să te autentifici din nou.</p>
 <div class="actions">
-<button class="button primary" data-email-check type="button" data-en="I verified my address">Am confirmat adresa</button>
+<button class="button primary" data-email-check type="button" data-en="Check confirmation">Verifică confirmarea</button>
 <button class="button secondary" data-email-resend type="button" data-en="Resend email">Retrimite mesajul</button>
 </div></section>
 
@@ -178,21 +179,17 @@
 <section id="releases" class="account-section" data-workspace-panel hidden aria-labelledby="release-heading">
 <div data-release-browser hidden>
 <h2 id="release-heading" data-en="APK releases">Versiuni APK</h2>
-<p class="pr-lead" data-en="Find APKs attached to public GitHub releases, grouped by tag.">Găsește APK-urile atașate la release-urile publice GitHub, grupate după tag.</p>
-<div data-github-import hidden>
-<p data-github-status role="status"></p>
-<label class="field utility-form" data-github-picker hidden><span data-en="Your public repositories">Repo-urile tale publice</span><select data-github-repositories></select></label>
-</div>
-<form id="release-form" class="pr-query utility-form"><label class="field" for="repository" data-en="Public GitHub repository">Repository GitHub public</label><div><input id="repository" name="repository" type="text" maxlength="160" placeholder="owner/repo" required autocomplete="off" spellcheck="false"><button class="button primary" type="submit" data-en="Find releases">Caută versiuni</button></div></form>
-<p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
-<button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>
-<div class="account-section" data-private-github hidden>
-<h3 data-en="GitHub repositories and Actions">Repo-uri GitHub și Actions</h3>
-<p data-en="Authorize All repositories in GitHub to list public and private repositories automatically, or grant access to specific repositories. Access is read-only.">Alege All repositories în GitHub ca să încarci automat repo-urile publice și private sau acordă acces doar la anumite repo-uri. Accesul este doar pentru citire.</p>
-<div class="actions">
+<p class="account-section-intro" data-en="Choose a GitHub repository to see APKs from its Releases and Actions workflows.">Alege un repo GitHub ca să vezi APK-urile din Releases și din rulările Actions.</p>
+<div class="release-workspace" data-private-github hidden>
+<div class="release-toolbar"><div>
+<h3 data-en="Your GitHub repositories">Repo-urile tale GitHub</h3>
+<p data-en="Public and private repositories authorized in GitHub. Read-only access.">Repo-uri publice și private autorizate în GitHub. Acces doar pentru citire.</p>
+</div><div class="actions release-actions">
 <a data-import-install class="button secondary" target="_blank" rel="noopener noreferrer" hidden data-en="Manage access in GitHub">Gestionează accesul în GitHub</a>
-<button type="button" data-import-refresh class="button secondary" data-en="Refresh repository list">Reîncarcă lista de repo-uri</button>
+<button type="button" data-import-refresh class="button secondary" data-en="Refresh list">Reîncarcă lista</button>
 </div>
+</div>
+<p class="release-feedback" data-import-status role="status" aria-live="polite"></p>
 <div class="repo-browser utility-form" data-import-private-picker hidden>
 <div class="repo-browser-filters">
 <label class="field"><span data-en="Search repositories">Caută în repo-uri</span><input type="search" data-import-search maxlength="140" autocomplete="off" spellcheck="false"></label>
@@ -203,11 +200,22 @@
 <p class="muted repo-count" data-import-count aria-live="polite"></p>
 <label class="field"><span data-en="Repository for APK lookup">Repo pentru căutarea APK-urilor</span><select data-import-repo></select></label>
 </div>
+<div data-import-results class="pr-result"></div>
+<details class="release-fallback">
+<summary data-en="Search a public repository manually">Caută manual un repo public</summary>
+<div class="release-fallback-body">
+<div data-github-import hidden>
+<p data-github-status role="status"></p>
+<label class="field utility-form" data-github-picker hidden><span data-en="Your public repositories">Repo-urile tale publice</span><select data-github-repositories></select></label>
+</div>
+<form id="release-form" class="pr-query utility-form"><label class="field" for="repository" data-en="Public GitHub repository">Repository GitHub public</label><div><input id="repository" name="repository" type="text" maxlength="160" placeholder="owner/repo" required autocomplete="off" spellcheck="false"><button class="button primary" type="submit" data-en="Find releases">Caută versiuni</button></div></form>
+<p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
+<button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>
 <form class="utility-form pr-query repo-public-lookup" data-import-public-form>
 <label class="field"><span data-en="Public repository for Actions (owner/repo)">Repo public pentru Actions (owner/repo)</span><input data-import-public-repo required maxlength="140" placeholder="owner/repo" autocomplete="off" spellcheck="false"></label>
 <button type="submit" class="button secondary" data-en="Find Actions artifacts">Caută artefacte Actions</button>
 </form>
-<p data-import-status role="status"></p><div data-import-results class="pr-result"></div>
+</div></details>
 </div>
 </div></section>
 <section id="manage-account" data-workspace-panel hidden class="account-section" aria-labelledby="manage-heading">

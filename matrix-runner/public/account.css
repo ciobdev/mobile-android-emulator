@@ -162,3 +162,19 @@ html[data-mr-motion="reduce"], html[data-mr-motion="reduce"] * { scroll-behavior
 .repo-public-lookup { padding-block-start: 1rem; border-top: 1px solid var(--line); margin-block-start: 1rem; }
 [data-import-results] { overflow-wrap: anywhere; }
 @media (max-width: 39rem) { .repo-browser-filters { grid-template-columns: minmax(0, 1fr); } }
+
+/* GitHub account workspace and email confirmation */
+.account .verify-panel { display: grid; justify-items: start; gap: .75rem; max-inline-size: 41rem; margin-block: 1.4rem; border: 1px solid var(--line); background: var(--soft-bg); border-radius: 12px; padding: clamp(1.15rem, 3vw, 2rem); }
+.account .verify-panel[hidden] { display: none; }
+.verify-panel :is(h2,p) { margin: 0; }
+.verify-mark { color: var(--accent); }
+.release-workspace { border-block: 1px solid var(--line); padding-block: 1.2rem; }
+.release-toolbar, .release-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .65rem 1rem; }
+.release-toolbar { justify-content: space-between; }
+.release-toolbar h3 { margin: 0; }
+.release-toolbar p { margin: .25rem 0 0; }
+.release-actions { margin: 0; }
+.release-feedback:not(:empty) { padding: .8rem 1rem; background: var(--soft-bg); border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }
+.release-fallback { border-block-start: 1px solid var(--line); margin-block-start: 1.4rem; }
+.release-fallback summary { cursor: pointer; min-block-size: 44px; padding-block: .8rem; }
+.release-fallback-body { display: grid; gap: .7rem; }
