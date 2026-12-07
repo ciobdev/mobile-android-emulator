@@ -1,6 +1,7 @@
 // Cloudflare Workers Builds runs this entry point.
 import './account-validation.test.mjs';
 import './release-format.mjs';
+import './release-access.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 test('disabled without a dedicated project', async () => {

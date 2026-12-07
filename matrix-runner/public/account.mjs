@@ -1,3 +1,4 @@
+import { createReleaseBrowser } from './release-browser.mjs';
 import { firebaseConfig } from './firebase-config.mjs';
 import { countryOptions, validPassword, profileValues, contactVersion } from './account-validation.mjs';
 
@@ -37,6 +38,7 @@ const fallback = t('Acțiunea nu a putut fi finalizată. Reîncearcă.', 'The ac
 async function boot() {
   const guest = state('account-guest');
   if (!guest) return;
+  const releases = createReleaseBrowser(state('release-browser'), language);
   const profileForm = state('profile-form');
   const contactForm = state('contact-form');
   const isConfigured = firebaseConfig?.projectId === 'matrix-runner' && ['apiKey','authDomain','appId']
@@ -137,6 +139,7 @@ async function boot() {
     consentLoaded = false;
     applyProfile();
     applyConsent(null);
+    releases.setUser(user);
     show('account-guest', !user);
     show('account-user', !!user);
     show('account-verify', !!user && !user.emailVerified);

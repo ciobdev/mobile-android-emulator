@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151619"><title data-en="Account | Matrix Runner">Cont | Matrix Runner</title>
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/account.css">
+<link rel="stylesheet" href="/project-pages.css">
 <script type="module" src="/account-ui.mjs"></script>
 <script type="module" src="/account.mjs"></script></head><body class="utility account">
 <a href="#main" class="skip" data-en="Skip to content">Sari la conținut</a>
 <header class="wrap utility-bar"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="32" height="32" alt="">Matrix Runner</a>
 <nav class="utility-navigation" aria-label="Navigare principală" data-en-aria="Main navigation">
-<a href="/" data-local-link data-en="Home">Acasă</a><a href="/releases.html" data-local-link data-en="Releases">Versiuni</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link aria-current="page" data-en="Account">Cont</a>
+<a href="/" data-local-link data-en="Home">Acasă</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link aria-current="page" data-en="Account">Cont</a>
 </nav><div class="locale-selector" aria-label="Limbă / Language"><a data-lang="ro" href="?lang=ro" hreflang="ro" lang="ro" aria-label="Română">RO</a><a data-lang="en" href="?lang=en" hreflang="en" lang="en" aria-label="English">EN</a></div></header>
 <main class="wrap utility-main" id="main">
 <section class="status-banner" data-account-status role="status" aria-live="polite"></section>
@@ -82,6 +83,13 @@
 <button class="button secondary" type="button" data-cancel-profile hidden data-en="Cancel">Anulează</button>
 </div></form></section>
 
+<section class="pr-narrow" data-release-browser hidden aria-labelledby="release-heading">
+<h2 id="release-heading" data-en="APK releases">Versiuni APK</h2>
+<p class="pr-lead" data-en="Find APKs attached to public GitHub releases, grouped by tag.">Găsește APK-urile atașate la release-urile publice GitHub, grupate după tag.</p>
+<form id="release-form" class="pr-query"><label for="repository" data-en="Public GitHub repository">Repository GitHub public</label><div><input id="repository" name="repository" type="text" maxlength="160" placeholder="owner/repo" required autocomplete="off" spellcheck="false"><button class="button primary" type="submit" data-en="Find releases">Caută versiuni</button></div></form>
+<p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
+<button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>
+</section>
 <div class="account-grid" data-account-ready hidden>
 <aside aria-label="Secțiunile contului" data-en-aria="Account sections"><nav class="workspace-nav">
 <a href="#machines" data-en="Machines">Mașini</a><a href="#preferences" data-en="Profile and preferences">Profil și preferințe</a><a href="#manage-account" data-en="Account settings">Gestionarea contului</a>
@@ -89,7 +97,6 @@
 <div>
 <section id="machines" class="account-section" aria-labelledby="machines-heading"><div class="section-top">
 <div><h2 id="machines-heading" data-en="Machines">Mașini</h2><p class="muted" data-en="Computers and servers linked to your account.">Calculatoarele și serverele asociate contului tău.</p></div>
-<a class="subtle-link" href="/releases.html" data-local-link data-en="Browse APK releases">Verifică versiunile APK</a>
 </div>
 <p class="muted machine-status" data-machine-status role="status" aria-live="polite"></p>
 <ul class="machine-list" data-machine-list aria-live="polite"></ul>
