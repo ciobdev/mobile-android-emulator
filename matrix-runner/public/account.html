@@ -139,6 +139,20 @@
 <form id="release-form" class="pr-query utility-form"><label class="field" for="repository" data-en="Public GitHub repository">Repository GitHub public</label><div><input id="repository" name="repository" type="text" maxlength="160" placeholder="owner/repo" required autocomplete="off" spellcheck="false"><button class="button primary" type="submit" data-en="Find releases">Caută versiuni</button></div></form>
 <p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
 <button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>
+<div class="account-section" data-private-github hidden>
+<h3 data-en="Selected repositories and Actions">Repo-uri selectate și Actions</h3>
+<p data-en="Choose repositories in GitHub; Matrix Runner requests read-only access. You can also search Actions artifacts in public repositories.">Alege repository-urile în GitHub; Matrix Runner cere acces doar pentru citire. Poți căuta și artefactele Actions din repo-uri publice.</p>
+<div class="actions">
+<a data-import-install class="button secondary" target="_blank" rel="noopener noreferrer" hidden data-en="Select repositories in GitHub">Selectează repo-urile în GitHub</a>
+<button type="button" data-import-refresh class="button secondary" data-en="Refresh repository list">Reîncarcă lista de repo-uri</button>
+</div>
+<label class="field" data-import-private-picker hidden><span data-en="Repositories selected in GitHub">Repo-uri selectate în GitHub</span><select data-import-repo></select></label>
+<form class="utility-form pr-query" data-import-public-form>
+<label class="field"><span data-en="Public repository for Actions (owner/repo)">Repo public pentru Actions (owner/repo)</span><input data-import-public-repo required maxlength="140" placeholder="owner/repo" autocomplete="off" spellcheck="false"></label>
+<button type="submit" class="button secondary" data-en="Find Actions artifacts">Caută artefacte Actions</button>
+</form>
+<p data-import-status role="status"></p><div data-import-results class="pr-result"></div>
+</div>
 </div></section>
 <section id="manage-account" data-workspace-panel hidden class="account-section" aria-labelledby="manage-heading">
 <h2 id="manage-heading" data-en="Security">Securitate</h2>
