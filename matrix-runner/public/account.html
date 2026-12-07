@@ -3,39 +3,44 @@
 <link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/account.css">
 <link rel="stylesheet" href="/project-pages.css">
 <script type="module" src="/account-ui.mjs"></script>
-<script type="module" src="/account.mjs"></script></head><body class="utility account">
+<script type="module" src="/account.mjs"></script></head><body class="site-shell utility account">
 <a href="#main" class="skip" data-en="Skip to content">Sari la conținut</a>
-<header class="wrap utility-bar"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="32" height="32" alt="">Matrix Runner</a>
-<nav class="utility-navigation" aria-label="Navigare principală" data-en-aria="Main navigation">
-<a href="/" data-local-link data-en="Home">Acasă</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link aria-current="page" data-en="Account">Cont</a>
-</nav><div class="locale-selector" aria-label="Limbă / Language"><a data-lang="ro" href="?lang=ro" hreflang="ro" lang="ro" aria-label="Română">RO</a><a data-lang="en" href="?lang=en" hreflang="en" lang="en" aria-label="English">EN</a></div></header>
+<header class="site-chrome"><div class="wrap site-chrome-inner"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="36" height="36" alt="">Matrix Runner</a><nav class="site-nav" aria-label="Navigare principală" data-en-aria="Main navigation"><a href="/" data-local-link data-en="Home">Acasă</a><a href="/setup.html" data-local-link data-en="Setup">Instalare</a><a href="/help.html" data-local-link data-en="Help">Ajutor</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link data-en="Account" aria-current="page">Cont</a></nav><nav class="site-language" aria-label="Limba" data-en-aria="Language"><a href="?lang=ro" data-lang="ro" lang="ro" aria-label="Română">RO</a><a href="?lang=en" data-lang="en" lang="en" aria-label="English">EN</a></nav></div></header>
 <main class="wrap utility-main" id="main">
 <section class="status-banner" data-account-status role="status" aria-live="polite"></section>
 <section class="guest-layout" data-account-guest hidden aria-labelledby="guest-heading">
-<div>
-<h1 id="guest-heading" data-en="Sign in">Intră în cont</h1>
-<p class="summary" data-en="Set up your profile and view the machines linked to your account.">Configurează profilul și vezi mașinile conectate la contul tău.</p>
-</div>
 <div class="account-auth">
-<div class="actions">
-<button type="button" class="button secondary" id="google-sign-in" data-en="Continue with Google">Continuă cu Google</button>
+<h1 id="guest-heading" tabindex="-1" data-auth-heading>Intră în cont</h1>
+<p class="muted" data-auth-intro>Folosește Google sau adresa de e-mail.</p>
+<div class="auth-panel" data-auth-panel="sign-in">
+<div class="auth-providers">
+<button type="button" class="button secondary" id="google-sign-in"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.3 12.2c0-.7-.06-1.3-.18-2H12v3.8h5.2a4.5 4.5 0 0 1-1.94 2.95v2.45h3.14c1.84-1.69 2.9-4.19 2.9-7.2ZM12 21.7c2.64 0 4.85-.88 6.46-2.37l-3.14-2.45a5.91 5.91 0 0 1-8.8-3.1H3.28v2.52A9.72 9.72 0 0 0 12 21.7ZM6.52 13.78a5.84 5.84 0 0 1 0-3.56V7.7H3.28a9.71 9.71 0 0 0 0 8.6l3.24-2.52ZM12 6.34c1.43 0 2.71.5 3.72 1.45L18.5 5A9.3 9.3 0 0 0 12 2.3a9.72 9.72 0 0 0-8.72 5.4l3.24 2.52A5.82 5.82 0 0 1 12 6.34Z"/></svg><span data-en="Continue with Google">Continuă cu Google</span></button>
 <button type="button" class="button secondary" id="github-sign-in" hidden data-en="Continue with GitHub">Continuă cu GitHub</button>
 </div>
-<details name="account-method" open>
-<summary data-en="Sign in with email">Conectare cu e-mail</summary>
+<p class="auth-divider" data-en="or sign in with email">sau conectează-te cu e-mail</p>
 <form id="email-sign-in" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="username" required></label><label class="field"><span data-en="Password">Parolă</span><input type="password" id="account-password" name="password" autocomplete="current-password" required></label><button class="button primary" type="submit" data-en="Sign in">Conectează-te</button></form>
-</details>
-<details name="account-method">
-<summary data-en="Create an account">Creează un cont</summary>
+<div class="auth-links"><p><span data-en="New here?">Ești nou aici?</span> <a href="#register" data-auth-link="register" data-en="Create an account">Creează un cont</a></p><a href="#reset" data-auth-link="reset" data-en="Forgot your password?">Ai uitat parola?</a></div>
+</div>
+<div class="auth-panel" data-auth-panel="register" hidden>
 <form id="email-sign-up" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="email" required></label><label class="field"><span data-en="Password">Parolă</span><input type="password" id="new-account-password" name="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-requirements" required></label><label class="field"><span data-en="Confirm password">Confirmă parola</span><input type="password" name="passwordConfirmation" autocomplete="new-password" minlength="12" maxlength="128" required></label>
 <small id="password-requirements" class="muted" data-en="12–128 characters, with at least one uppercase letter, one lowercase letter, one number and one symbol.">12–128 de caractere, cu cel puțin o majusculă, o minusculă, o cifră și un simbol.</small>
 <button class="button primary" type="submit" data-en="Create account">Creează contul</button></form>
-</details>
-<details name="account-method">
-<summary data-en="Forgot your password?">Ai uitat parola?</summary>
+<div class="auth-links"><p><span data-en="Already have an account?">Ai deja cont?</span> <a href="#sign-in" data-auth-link="sign-in" data-en="Sign in">Conectează-te</a></p></div>
+</div>
+<div class="auth-panel" data-auth-panel="reset" hidden>
 <form id="password-reset" method="post" class="utility-form"><label class="field"><span data-en="Email address">Adresă de e-mail</span><input type="email" name="email" autocomplete="email" required></label><button class="button primary" type="submit" data-en="Send reset link">Trimite linkul de resetare</button></form>
-</details>
-</div></section>
+<div class="auth-links"><a href="#sign-in" data-auth-link="sign-in" data-en="Back to sign-in">Înapoi la conectare</a></div>
+</div>
+</div>
+<aside class="account-intro" aria-labelledby="account-intro-heading">
+<h2 id="account-intro-heading" data-en="What you can do in your account">Ce poți face în cont</h2>
+<dl>
+<div><dt data-en="Machines">Mașini</dt><dd data-en="See the computers and servers linked to your account.">Vezi calculatoarele și serverele asociate contului tău.</dd></div>
+<div><dt data-en="Profile and security">Profil și securitate</dt><dd data-en="Update your details and manage how you sign in.">Actualizează-ți datele și gestionează metodele de autentificare.</dd></div>
+</dl>
+<a href="/help.html" data-local-link data-en="Get help with your account">Ajutor pentru cont</a>
+</aside>
+</section>
 
 <div data-account-user hidden>
 <div class="account-heading"><div><h1 data-en="Your account">Contul tău</h1><p class="account-name" data-profile-name></p><p class="muted" data-account-email></p></div>
@@ -83,32 +88,15 @@
 <button class="button secondary" type="button" data-cancel-profile hidden data-en="Cancel">Anulează</button>
 </div></form></section>
 
-<section class="account-section" data-sign-in-methods hidden aria-labelledby="providers-heading">
-<h2 id="providers-heading" data-en="Sign-in methods">Metode de autentificare</h2>
-<p class="muted" data-en="Connect another sign-in method to this account without creating a new profile.">Conectează o altă metodă de autentificare la acest cont, fără un profil nou.</p>
-<p data-provider-status role="status"></p>
-<button type="button" class="button secondary" data-link-google hidden data-en="Connect Google">Conectează Google</button>
-<span data-google-connected hidden data-en="Google connected">Google conectat</span>
-<button type="button" class="button secondary" data-link-github hidden data-en="Connect GitHub">Conectează GitHub</button>
-<span data-github-connected hidden data-en="GitHub connected">GitHub conectat</span>
-</section>
-<section class="pr-narrow" data-release-browser hidden aria-labelledby="release-heading">
-<h2 id="release-heading" data-en="APK releases">Versiuni APK</h2>
-<p class="pr-lead" data-en="Find APKs attached to public GitHub releases, grouped by tag.">Găsește APK-urile atașate la release-urile publice GitHub, grupate după tag.</p>
-<div data-github-import hidden>
-<p data-github-status role="status"></p>
-<label class="field" data-github-picker hidden><span data-en="Your public repositories">Repo-urile tale publice</span><select data-github-repositories></select></label>
-</div>
-<form id="release-form" class="pr-query"><label for="repository" data-en="Public GitHub repository">Repository GitHub public</label><div><input id="repository" name="repository" type="text" maxlength="160" placeholder="owner/repo" required autocomplete="off" spellcheck="false"><button class="button primary" type="submit" data-en="Find releases">Caută versiuni</button></div></form>
-<p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
-<button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>
-</section>
 <div class="account-grid" data-account-ready hidden>
-<aside aria-label="Secțiunile contului" data-en-aria="Account sections"><nav class="workspace-nav">
-<a href="#machines" data-en="Machines">Mașini</a><a href="#preferences" data-en="Profile and preferences">Profil și preferințe</a><a href="#manage-account" data-en="Account settings">Gestionarea contului</a>
-</nav></aside>
-<div>
-<section id="machines" class="account-section" aria-labelledby="machines-heading"><div class="section-top">
+<nav class="workspace-nav" aria-label="Secțiunile contului" data-en-aria="Account sections">
+<a href="#machines" data-workspace-link="machines"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zm5 15h8m-4-3v3"/></svg><span data-en="Machines">Mașini</span></a>
+<a href="#preferences" data-workspace-link="preferences"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20v-2a5 5 0 0 1 5-5v0a5 5 0 0 1 5 5v2M12 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg><span data-en="Profile">Profil</span></a>
+<a href="#releases" data-workspace-link="releases"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7l9 4 9-4-9-4Zm-9 4v10l9 4 9-4V7m-9 4v10"/></svg><span data-en="APK releases">Versiuni APK</span></a>
+<a href="#manage-account" data-workspace-link="manage-account"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6l-8-3Zm-3 9 2 2 4-4"/></svg><span data-en="Security">Securitate</span></a>
+</nav>
+<div class="workspace-content">
+<section id="machines" data-workspace-panel class="account-section" aria-labelledby="machines-heading"><div class="section-top">
 <div><h2 id="machines-heading" data-en="Machines">Mașini</h2><p class="muted" data-en="Computers and servers linked to your account.">Calculatoarele și serverele asociate contului tău.</p></div>
 </div>
 <p class="muted machine-status" data-machine-status role="status" aria-live="polite"></p>
@@ -119,11 +107,11 @@
 <p class="muted" data-en="The desktop app runs locally. Linking a machine to this account is not available yet.">Aplicația desktop rulează local. Asocierea automată a unei mașini cu acest cont nu este încă disponibilă.</p>
 </div>
 <div class="source-links">
-<a href="https://github.com/ciobdev/matrixrunner-desktop"><span data-en="Desktop source and setup">Cod și instrucțiuni desktop</span><span aria-hidden="true">↗</span></a>
-<a href="https://github.com/ciobdev/mobile-android-emulator#readme"><span data-en="Android emulator setup">Configurare emulator Android</span><span aria-hidden="true">↗</span></a>
+<a href="https://github.com/ciobdev/matrixrunner-desktop"><span data-en="Desktop source and setup">Cod și instrucțiuni desktop</span><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 16 8m-7 0h7v7"/></svg></a>
+<a href="https://github.com/ciobdev/mobile-android-emulator#readme"><span data-en="Android emulator setup">Configurare emulator Android</span><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 16 8m-7 0h7v7"/></svg></a>
 </div></section>
 
-<section id="preferences" class="account-section" aria-labelledby="prefs-heading">
+<section id="preferences" data-workspace-panel hidden class="account-section" aria-labelledby="prefs-heading">
 <h2 id="prefs-heading" data-en="Profile and preferences">Profil și preferințe</h2>
 <div class="finish-notice" data-onboarding-final hidden>
 <h3 data-en="Your profile is set up">Profilul este configurat</h3>
@@ -140,10 +128,33 @@
 <p data-contact-status role="status" aria-live="polite"></p>
 </form>
 </section>
-<section id="manage-account" class="account-section" aria-labelledby="manage-heading">
-<h2 id="manage-heading" data-en="Account settings">Gestionarea contului</h2>
+<section id="releases" class="account-section" data-workspace-panel hidden aria-labelledby="release-heading">
+<div data-release-browser hidden>
+<h2 id="release-heading" data-en="APK releases">Versiuni APK</h2>
+<p class="pr-lead" data-en="Find APKs attached to public GitHub releases, grouped by tag.">Găsește APK-urile atașate la release-urile publice GitHub, grupate după tag.</p>
+<div data-github-import hidden>
+<p data-github-status role="status"></p>
+<label class="field utility-form" data-github-picker hidden><span data-en="Your public repositories">Repo-urile tale publice</span><select data-github-repositories></select></label>
+</div>
+<form id="release-form" class="pr-query utility-form"><label class="field" for="repository" data-en="Public GitHub repository">Repository GitHub public</label><div><input id="repository" name="repository" type="text" maxlength="160" placeholder="owner/repo" required autocomplete="off" spellcheck="false"><button class="button primary" type="submit" data-en="Find releases">Caută versiuni</button></div></form>
+<p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
+<button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>
+</div></section>
+<section id="manage-account" data-workspace-panel hidden class="account-section" aria-labelledby="manage-heading">
+<h2 id="manage-heading" data-en="Security">Securitate</h2>
+<section class="security-methods" data-sign-in-methods hidden aria-labelledby="providers-heading">
+<h3 id="providers-heading" data-en="Sign-in methods">Metode de autentificare</h3>
+<p class="muted" data-en="Connect another sign-in method to this account without creating a new profile.">Conectează o altă metodă de autentificare la acest cont, fără un profil nou.</p>
+<p data-provider-status role="status"></p>
+<div class="actions"><button type="button" class="button secondary" data-link-google hidden data-en="Connect Google">Conectează Google</button>
+<span data-google-connected hidden data-en="Google connected">Google conectat</span>
+<button type="button" class="button secondary" data-link-github hidden data-en="Connect GitHub">Conectează GitHub</button>
+<span data-github-connected hidden data-en="GitHub connected">GitHub conectat</span></div>
+</section>
+
+<div class="account-danger"><h3 data-en="Delete your account">Ștergerea contului</h3>
 <p class="muted" data-en="Deleting your account removes your profile and contact preferences. This action cannot be undone.">Ștergerea contului elimină datele profilului și preferințele de contact. Acțiunea nu poate fi anulată.</p>
 <button class="button secondary danger" type="button" data-delete-account data-en="Delete account">Șterge contul</button>
-</section></div></div></div>
+</div></section></div></div></div>
 <noscript><p>Autentificarea necesită JavaScript. / Signing in requires JavaScript.</p></noscript>
-</main><footer class="wrap utility-footer"><small>Matrix Runner</small><nav aria-label="Documente" data-en-aria="Policies"><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></footer></body></html>
+</main><footer class="site-end"><div class="wrap site-end-inner"><a class="brand" href="/" data-local-link>Matrix Runner</a><nav aria-label="Documente" data-en-aria="Policies"><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></div></footer></body></html>

@@ -1,7 +1,7 @@
 .pr-header nav { display:flex; flex-wrap:wrap; align-items:center; gap:0 1.15rem }
 .pr-header nav a { min-height:44px; display:inline-flex; align-items:center }
 .pr-locale { text-decoration:underline; text-underline-offset:.25em }
-.pr-page { padding-block:clamp(2rem,7vw,6rem); min-height:55vh }
+.pr-page { padding-block:clamp(2rem,7vw,6rem) }
 .pr-intro { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:start; gap:clamp(2rem,7vw,6rem) }
 .pr-page h1 { font-size:clamp(2.6rem,6.6vw,5.25rem); max-width:14ch; line-height:1.04; letter-spacing:-.055em; margin:.5em 0 .35em }
 .pr-page h2 { font-size:clamp(1.3rem,2.4vw,2rem); margin:0 0 .6em }
