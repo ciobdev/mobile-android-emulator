@@ -2,7 +2,6 @@ import { listPublicGitHubRepos } from './github-repo-import.mjs';
 
 export function createGitHubImport({ section, enabled, language, onSelect }) {
   if (!section || !enabled) return { setIdentity() {} };
-  const button = section.querySelector('[data-link-github]');
   const picker = section.querySelector('[data-github-picker]');
   const select = section.querySelector('[data-github-repositories]');
   const status = section.querySelector('[data-github-status]');
@@ -35,8 +34,7 @@ export function createGitHubImport({ section, enabled, language, onSelect }) {
     controller = undefined;
     allowed.clear();
     identity = next;
-    section.hidden = !identity;
-    button.hidden = !identity || !!identity.githubId;
+    section.hidden = !identity?.githubId;
     picker.hidden = true;
     select.replaceChildren(new Option(t('Alege un repo', 'Choose a repository'), ''));
     status.textContent = '';

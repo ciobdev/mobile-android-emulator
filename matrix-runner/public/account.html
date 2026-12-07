@@ -83,11 +83,19 @@
 <button class="button secondary" type="button" data-cancel-profile hidden data-en="Cancel">Anulează</button>
 </div></form></section>
 
+<section class="account-section" data-sign-in-methods hidden aria-labelledby="providers-heading">
+<h2 id="providers-heading" data-en="Sign-in methods">Metode de autentificare</h2>
+<p class="muted" data-en="Connect another sign-in method to this account without creating a new profile.">Conectează o altă metodă de autentificare la acest cont, fără un profil nou.</p>
+<p data-provider-status role="status"></p>
+<button type="button" class="button secondary" data-link-google hidden data-en="Connect Google">Conectează Google</button>
+<span data-google-connected hidden data-en="Google connected">Google conectat</span>
+<button type="button" class="button secondary" data-link-github hidden data-en="Connect GitHub">Conectează GitHub</button>
+<span data-github-connected hidden data-en="GitHub connected">GitHub conectat</span>
+</section>
 <section class="pr-narrow" data-release-browser hidden aria-labelledby="release-heading">
 <h2 id="release-heading" data-en="APK releases">Versiuni APK</h2>
 <p class="pr-lead" data-en="Find APKs attached to public GitHub releases, grouped by tag.">Găsește APK-urile atașate la release-urile publice GitHub, grupate după tag.</p>
 <div data-github-import hidden>
-<button type="button" class="button secondary" data-link-github hidden data-en="Link GitHub">Conectează GitHub</button>
 <p data-github-status role="status"></p>
 <label class="field" data-github-picker hidden><span data-en="Your public repositories">Repo-urile tale publice</span><select data-github-repositories></select></label>
 </div>

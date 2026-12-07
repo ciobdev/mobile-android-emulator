@@ -26,11 +26,13 @@ const messages = {
   'auth/wrong-password': t('Nu putem confirma adresa și parola.', 'We could not confirm the email and password.'),
   'auth/weak-password': passwordMessage,
   'auth/password-does-not-meet-requirements': passwordMessage,
-  'auth/email-already-in-use': t('Încearcă să te conectezi sau să resetezi parola.', 'Try signing in or resetting your password.'),
   'auth/too-many-requests': t('Prea multe încercări. Revino mai târziu.', 'Too many attempts. Try again later.'),
   'auth/popup-blocked': t('Permite ferestrele pop-up sau conectează-te cu e-mailul.', 'Allow pop-ups or use email to sign in.'),
   'auth/popup-closed-by-user': t('Autentificarea nu a fost finalizată.', 'Sign-in was not completed.'),
   'auth/account-exists-with-different-credential': t('Folosește metoda cu care ai intrat prima dată.', 'Use the sign-in method you first used.'),
+  'auth/credential-already-in-use': t('Metoda aceasta este legată de alt cont Matrix Runner.', 'This sign-in method is connected to another Matrix Runner account.'),
+  'auth/email-already-in-use': t('Acea adresă este deja folosită de alt cont. Nu am mutat date între conturi.', 'That email is already in use by another account. No account data was moved.'),
+  'auth/provider-already-linked': t('Metoda este deja conectată.', 'That sign-in method is already connected.'),
   'auth/operation-not-allowed': t('Această metodă de autentificare nu este încă disponibilă.', 'This sign-in method is not yet available.'),
   'auth/requires-recent-login': recentLogin,
   'permission-denied': t('Nu putem confirma accesul la cont.', 'We could not verify access to this account.'),
@@ -149,6 +151,18 @@ async function boot() {
     report(rows.size === 50 ? t('Sunt afișate primele 50 de mașini.', 'Showing the first 50 machines.') : '', 'machine-status');
   }
 
+  function renderMethods(user) {
+    const verified = !!user?.emailVerified && !!user?.email;
+    const googleLinked = user?.providerData?.some(provider => provider.providerId === 'google.com');
+    const githubId = linkedGitHubId(user);
+    show('sign-in-methods', verified);
+    show('link-google', verified && !googleLinked);
+    show('google-connected', verified && !!googleLinked);
+    show('link-github', verified && github && !githubId);
+    show('github-connected', verified && !!githubId);
+    githubImport.setIdentity(verified ? { uid: user.uid, githubId } : null);
+  }
+
   async function renderUser(user) {
     const version = ++generation;
     profile = null;
@@ -160,7 +174,8 @@ async function boot() {
     if (!user || profileForm?.dataset.user !== user.uid) editedNames.clear();
     if (profileForm) profileForm.dataset.user = user?.uid ?? '';
     releases.setUser(user);
-    githubImport.setIdentity(user?.emailVerified && user.email ? { uid: user.uid, githubId: linkedGitHubId(user) } : null);
+    report('', 'provider-status');
+    renderMethods(user);
     show('account-guest', !user);
     show('account-user', !!user);
     show('account-verify', !!user && !user.emailVerified);
@@ -231,15 +246,19 @@ async function boot() {
     applySuggestedName(credential.user);
   }
   bind('#google-sign-in','click',() => signInOAuth(new a.GoogleAuthProvider()));
+  async function linkOAuth(provider) {
+    const user = auth.currentUser;
+    if (!user?.emailVerified || !user.email) return;
+    report('', 'provider-status');
+    const { user: linked } = await a.linkWithPopup(user, provider);
+    if (!current(linked)) return;
+    renderMethods(linked);
+    report(t('Metoda a fost conectată la contul tău.', 'The sign-in method was connected to your account.'), 'provider-status');
+  }
+  bind('[data-link-google]','click',() => linkOAuth(new a.GoogleAuthProvider()), 'provider-status');
   if (github) {
     bind('#github-sign-in','click',() => signInOAuth(new a.GithubAuthProvider()));
-    bind('[data-link-github]','click',async () => {
-      const user = auth.currentUser;
-      if (!user?.emailVerified || !user.email) return;
-      const credential = await a.linkWithPopup(user, new a.GithubAuthProvider());
-      if (!current(credential.user)) return;
-      githubImport.setIdentity({ uid: credential.user.uid, githubId: linkedGitHubId(credential.user) });
-    }, 'github-status');
+    bind('[data-link-github]','click',() => linkOAuth(new a.GithubAuthProvider()), 'provider-status');
   }
   bind('#email-sign-in','submit',async form => {
     await a.signInWithEmailAndPassword(auth, formValue(form,'email').trim(), formValue(form,'password'));
