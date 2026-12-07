@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ro"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151619"><meta name="description" content="Ghid de instalare locală pentru emulatorul Android și aplicația Matrix Runner Desktop.">
+<title data-en="Setup | Matrix Runner">Instalare | Matrix Runner</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/account.css"><link rel="stylesheet" href="/guides.css">
+<script type="module" src="/account-ui.mjs"></script>
+</head><body class="utility guide">
+<a href="#main" class="skip" data-en="Skip to content">Sari la conținut</a>
+<header class="wrap utility-bar">
+<a class="brand" href="/" data-local-link><img src="/logo.svg" width="32" height="32" alt="">Matrix Runner</a>
+<nav class="utility-navigation" aria-label="Navigare principală" data-en-aria="Main navigation">
+<a href="/" data-local-link data-en="Home">Acasă</a>
+<a href="/setup.html" data-local-link aria-current="page" data-en="Setup">Instalare</a>
+<a href="/help.html" data-local-link data-en="Help">Ajutor</a>
+<a href="/contact.html" data-local-link data-en="Contact">Contact</a>
+<a href="/account.html" data-local-link data-en="Account">Cont</a>
+</nav>
+<div class="locale-selector" aria-label="Limbă / Language"><a data-lang="ro" href="?lang=ro" hreflang="ro" lang="ro" aria-label="Română">RO</a><a data-lang="en" href="?lang=en" hreflang="en" lang="en" aria-label="English">EN</a></div>
+</header>
+<main class="wrap utility-main guide-main" id="main">
+
+<header class="guide-intro"><h1 data-en="Run Matrix Runner locally">Rulează Matrix Runner local</h1><p class="summary" data-en="The emulator runs on your computer. You don't need a website account to start it.">Emulatorul rulează pe calculatorul tău. Nu ai nevoie de cont pe site ca să-l pornești.</p></header>
+<div class="guide-sections">
+<section class="guide-section" aria-labelledby="android-runtime"><h2 id="android-runtime" data-en="Android emulator">Emulator Android</h2>
+<ol><li data-en="Check that virtualization is enabled and Docker is running. On Windows, follow the WSL2 instructions; on Linux, check KVM availability.">Verifică dacă virtualizarea este activată și Docker rulează. Pe Windows, urmează instrucțiunile pentru WSL2; pe Linux, verifică disponibilitatea KVM.</li><li data-en="Clone the emulator repository and follow the Quickstart for your platform.">Clonează repository-ul emulatorului și folosește secțiunea Quickstart pentru platforma ta.</li><li data-en="Once it starts, open the local address printed by the script. Do not expose Docker, ADB, or emulator ports to the internet.">După pornire, deschide adresa locală afișată de script. Nu publica pe internet porturile Docker, ADB sau ale emulatorului.</li></ol>
+<a href="https://github.com/ciobdev/mobile-android-emulator#readme" class="guide-link" data-en="Open the emulator guide">Deschide ghidul emulatorului</a></section>
+<section class="guide-section" aria-labelledby="desktop-companion"><h2 id="desktop-companion" data-en="Desktop companion">Aplicația desktop</h2>
+<p data-en="The desktop companion is a separate project. Its source is available for local development; it checks Docker and lists containers on your machine.">Aplicația desktop este un proiect separat. Codul este disponibil pentru dezvoltare locală; aplicația verifică Docker și listează containerele de pe calculatorul tău.</p>
+<p data-en="There is no public Matrix Runner Desktop installer yet, and you cannot pair a machine with your website account.">Nu există încă un installer public pentru Matrix Runner Desktop și nu poți asocia mașina la cont din site.</p>
+<a href="https://github.com/ciobdev/matrixrunner-desktop#readme" class="guide-link" data-en="Open the desktop guide">Deschide ghidul aplicației desktop</a></section>
+</div>
+<aside class="guide-note" aria-labelledby="setup-help"><h2 id="setup-help" data-en="Need a hand?">Te-ai blocat?</h2>
+<a href="/help.html" data-local-link class="guide-link" data-en="Review the troubleshooting steps">Verifică pașii de depanare</a></aside>
+</main>
+<footer class="wrap utility-footer"><small>Matrix Runner</small><nav aria-label="Documente" data-en-aria="Policies">
+<a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a>
+<a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a>
+<a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a>
+</nav></footer></body></html>
