@@ -6,14 +6,21 @@ import { createHandler } from '../src/worker.mjs';
 const root='https://mobile-emulator.thrivesolution.ro/api/github/';
 const env={GITHUB_APP_SLUG:'matrix-test',GITHUB_APP_CLIENT_ID:'test',GITHUB_APP_PRIVATE_KEY:'unused in tests'};
 const verify=async()=> '123';
-function mock(installMode, calls) {
+function mock(installMode, calls, overrides={}) {
   return async (url,options) => {
-    const {pathname}=new URL(url);
+    const {pathname,searchParams}=new URL(url);
     calls.push([pathname,options?.headers?.Authorization,options?.body]);
-    const inst={ id:12, account:{id:123,type:'User'}, repository_selection:installMode };
+    const inst={ id:12, account:{id:123,type:'User'}, repository_selection:installMode,...overrides };
     if (pathname==='/user/123') return Response.json({id:123,login:'alice',type:'User'});
     if (pathname==='/users/alice/installation') return Response.json(inst);
     if (pathname==='/app/installations/12/access_tokens') return Response.json({token:'test-installation-token'});
+    if (pathname==='/installation/repositories') {
+      const privateRepo={id:32,owner:{id:123},full_name:'alice/private',private:true};
+      if (searchParams.get('page')==='2') return Response.json({total_count:101,repositories:[privateRepo]});
+      const publicRepo={id:77,owner:{id:123},full_name:'alice/public',private:false};
+      const mixed=Array.from({length:99},(_,i)=>({...publicRepo,id:100+i,full_name:'alice/public-'+i}));
+      return Response.json({total_count:101,repositories:[...mixed,{id:33,owner:{id:999},full_name:'other/private',private:true}]});
+    }
     if (pathname==='/repositories/32') return Response.json({id:32,owner:{id:123},full_name:'alice/private',private:true});
     if (pathname==='/repositories/33') return Response.json({id:33,owner:{id:999},full_name:'other/private',private:true});
     if (pathname==='/repos/alice/private/releases') return Response.json([{tag_name:'v1',assets:[{name:'a.apk',state:'uploaded',browser_download_url:'https://github.com/alice/private/releases/download/v1/a.apk'}]}]);
@@ -28,13 +35,29 @@ test('unauthenticated requests never reach GitHub',async()=>{
   const r=await h(new Request(root+'repositories'),env);
   assert.equal(r.status,401); assert.equal(calls.length,0);
 });
-test('all-repository installations are rejected before minting a token',async()=>{
+test('all repositories lists authorized public and private repos over multiple pages',async()=>{
   const calls=[];
   const h=createHandler({readIdentity:verify,signApp:async()=> 'app-token',fetchImpl:mock('all',calls)});
-  const r=await h(new Request(root+'repositories'),env);
-  assert.equal(r.status,403);
-  assert.equal((await r.json()).error,'select_repositories');
-  assert.equal(calls.some(([p])=>p.includes('access_tokens')),false);
+  const first=await h(new Request(root+'repositories'),env);
+  assert.equal(first.status,200);
+  assert.equal(first.headers.get('Cache-Control'),'private, no-store');
+  const data=await first.json();
+  assert.equal(data.repositories.length,99);
+  assert.equal(data.repositories.every(item=>item.fullName.startsWith('alice/') && !item.private),true);
+  assert.equal(data.nextPage,2);
+  const second=await h(new Request(root+'repositories?page=2'),env);
+  assert.deepEqual(await second.json(),{repositories:[{id:32,fullName:'alice/private',private:true,defaultBranch:''}],nextPage:null,truncated:false});
+  assert.equal((await h(new Request(root+'repositories?page=0'),env)).status,400);
+});
+test('wrong-owner, organization, suspended and unknown installations cannot mint tokens',async()=>{
+  for (const overrides of [{account:{id:999,type:'User'}},{account:{id:123,type:'Organization'}},{suspended_at:'now'},{repository_selection:'unknown'}]) {
+    const calls=[];
+    const h=createHandler({readIdentity:verify,signApp:async()=> 'app-token',fetchImpl:mock('all',calls,overrides)});
+    const r=await h(new Request(root+'repositories'),env);
+    assert.equal(r.status,403);
+    assert.equal((await r.json()).error,'installation_not_authorized');
+    assert.equal(calls.some(([p])=>p.includes('access_tokens')),false);
+  }
 });
 test('private release lookup uses a repo-scoped token and checks ownership',async()=>{
   const calls=[];

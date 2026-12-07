@@ -153,3 +153,12 @@ html[data-mr-density="compact"] .utility-main { padding-top: 1.4rem; padding-bot
 html[data-mr-density="compact"] .provider-list li { padding-block: .65rem }
 html[data-mr-density="compact"] .account-section { padding-block: .9rem 1.15rem }
 html[data-mr-motion="reduce"], html[data-mr-motion="reduce"] * { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important }
+
+/* Repository browser */
+.repo-browser { margin-block: 1.25rem 1.6rem; padding: clamp(.85rem, 3vw, 1.25rem); background: var(--soft-bg); border: 1px solid var(--line); border-radius: 8px; }
+.repo-browser[hidden] { display: none; }
+.repo-browser-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .75rem; }
+.repo-browser .repo-count { margin: 0; font-size: .9rem; }
+.repo-public-lookup { padding-block-start: 1rem; border-top: 1px solid var(--line); margin-block-start: 1rem; }
+[data-import-results] { overflow-wrap: anywhere; }
+@media (max-width: 39rem) { .repo-browser-filters { grid-template-columns: minmax(0, 1fr); } }

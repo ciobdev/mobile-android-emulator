@@ -1,5 +1,5 @@
 import { identity } from './identity.mjs';
-import { appJwt, Fault, github, installationFor, installationToken, releaseApks, repoIdValue, repoParts, repository, selectedRepositories } from './github.mjs';
+import { appJwt, Fault, github, installationFor, installationToken, releaseApks, repoIdValue, repoParts, repository, repositoryPage, installedRepositories } from './github.mjs';
 import { listActionArtifacts } from './actions-artifacts.mjs';
 const HOST='mobile-emulator.thrivesolution.ro';
 const PREFIX='/api/github/';
@@ -35,12 +35,13 @@ export function createHandler({readIdentity=identity, signApp=appJwt, fetchImpl=
       }
       if (!configured) throw new Fault(503,'not_configured');
       if (!linked) throw new Fault(403,'link_github');
+      const page=route==='repositories' ? repositoryPage(url.searchParams.get('page')) : undefined;
       const jwt=await signApp(env);
       const installation=await installationFor(linked,jwt,fetchImpl);
       if (!installation) throw new Fault(404,'installation_required');
       if (route==='repositories') {
         const token=await installationToken(jwt,installation,null,fetchImpl);
-        return reply(200,await selectedRepositories(token,installation,fetchImpl));
+        return reply(200,await installedRepositories(token,installation,page,fetchImpl));
       }
       const repoId=repoIdValue(url.searchParams.get('id'));
       const token=await installationToken(jwt,installation,repoId,fetchImpl);

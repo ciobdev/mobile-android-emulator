@@ -39,9 +39,9 @@ export async function github(path, token, options={}) {
   return response.json();
 }
 
-export function selectedInstallation(inst, id) {
+export function authorizedInstallation(inst, id) {
   return inst && Number.isSafeInteger(inst.id) && inst.id > 0 && String(inst.account?.id)===id &&
-    inst.account?.type==='User' && !inst.suspended_at && inst.repository_selection==='selected';
+    inst.account?.type==='User' && !inst.suspended_at && ['selected','all'].includes(inst.repository_selection);
 }
 
 export async function installationFor(id, jwt, fetchImpl) {
@@ -49,7 +49,7 @@ export async function installationFor(id, jwt, fetchImpl) {
   if (!account || String(account.id)!==id || account.type!=='User' || !accountPattern.test(account.login)) throw new Fault(403,'github_identity_mismatch');
   const inst=await github('/users/'+account.login+'/installation',jwt,{fetchImpl});
   if (!inst) return null;
-  if (!selectedInstallation(inst,id)) throw new Fault(403,'select_repositories');
+  if (!authorizedInstallation(inst,id)) throw new Fault(403,'installation_not_authorized');
   return inst;
 }
 
@@ -67,10 +67,19 @@ export function repository(row, installation) {
   return {id:row.id,fullName:row.full_name,private:row.private,defaultBranch:row.default_branch ?? ''};
 }
 
-export async function selectedRepositories(token, installation, fetchImpl) {
-  const data=await github('/installation/repositories?per_page=100',token,{fetchImpl});
-  if (!Array.isArray(data?.repositories)) throw new Fault(502,'github_unavailable');
-  return {repositories:data.repositories.map(r=>repository(r,installation)).filter(Boolean),truncated:Number(data.total_count)>100};
+export function repositoryPage(value) {
+  if (value===null) return 1;
+  if (!/^[1-9]\d{0,3}$/.test(value)) throw new Fault(400,'invalid_repository_page');
+  return Number(value);
+}
+
+export async function installedRepositories(token, installation, page, fetchImpl) {
+  const size=100;
+  const data=await github('/installation/repositories?per_page='+size+'&page='+page,token,{fetchImpl});
+  if (!Array.isArray(data?.repositories) || !Number.isSafeInteger(data.total_count)) throw new Fault(502,'github_unavailable');
+  const more=data.repositories.length===size && page*size<data.total_count;
+  return {repositories:data.repositories.map(r=>repository(r,installation)).filter(Boolean),
+    nextPage:more && page<9999 ? page+1 : null, truncated:more};
 }
 
 export function releaseApks(rows, owner, repo) {

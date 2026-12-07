@@ -152,14 +152,23 @@
 <p id="release-status" role="status" aria-live="polite"></p><ol id="release-results" class="pr-result"></ol>
 <button type="button" class="button secondary" id="more-releases" hidden data-en="More releases">Următoarele versiuni</button>
 <div class="account-section" data-private-github hidden>
-<h3 data-en="Selected repositories and Actions">Repo-uri selectate și Actions</h3>
-<p data-en="Choose repositories in GitHub; Matrix Runner requests read-only access. You can also search Actions artifacts in public repositories.">Alege repository-urile în GitHub; Matrix Runner cere acces doar pentru citire. Poți căuta și artefactele Actions din repo-uri publice.</p>
+<h3 data-en="GitHub repositories and Actions">Repo-uri GitHub și Actions</h3>
+<p data-en="Authorize All repositories in GitHub to list public and private repositories automatically, or grant access to specific repositories. Access is read-only.">Alege All repositories în GitHub ca să încarci automat repo-urile publice și private sau acordă acces doar la anumite repo-uri. Accesul este doar pentru citire.</p>
 <div class="actions">
-<a data-import-install class="button secondary" target="_blank" rel="noopener noreferrer" hidden data-en="Select repositories in GitHub">Selectează repo-urile în GitHub</a>
+<a data-import-install class="button secondary" target="_blank" rel="noopener noreferrer" hidden data-en="Manage access in GitHub">Gestionează accesul în GitHub</a>
 <button type="button" data-import-refresh class="button secondary" data-en="Refresh repository list">Reîncarcă lista de repo-uri</button>
 </div>
-<label class="field" data-import-private-picker hidden><span data-en="Repositories selected in GitHub">Repo-uri selectate în GitHub</span><select data-import-repo></select></label>
-<form class="utility-form pr-query" data-import-public-form>
+<div class="repo-browser utility-form" data-import-private-picker hidden>
+<div class="repo-browser-filters">
+<label class="field"><span data-en="Search repositories">Caută în repo-uri</span><input type="search" data-import-search maxlength="140" autocomplete="off" spellcheck="false"></label>
+<label class="field"><span data-en="Visibility">Vizibilitate</span><select data-import-filter>
+<option value="all" data-en="All">Toate</option><option value="private" data-en="Private">Private</option><option value="public" data-en="Public">Publice</option>
+</select></label>
+</div>
+<p class="muted repo-count" data-import-count aria-live="polite"></p>
+<label class="field"><span data-en="Repository for APK lookup">Repo pentru căutarea APK-urilor</span><select data-import-repo></select></label>
+</div>
+<form class="utility-form pr-query repo-public-lookup" data-import-public-form>
 <label class="field"><span data-en="Public repository for Actions (owner/repo)">Repo public pentru Actions (owner/repo)</span><input data-import-public-repo required maxlength="140" placeholder="owner/repo" autocomplete="off" spellcheck="false"></label>
 <button type="submit" class="button secondary" data-en="Find Actions artifacts">Caută artefacte Actions</button>
 </form>
