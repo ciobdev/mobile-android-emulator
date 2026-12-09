@@ -2,29 +2,76 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#151619"><title>Matrix Runner</title>
-<meta name="description" content="Matrix Runner: emulator Android local și cont pentru gestionarea mediilor de test.">
-<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/project-pages.css">
-<script type="module" src="/project-copy.mjs"></script>
+<meta name="theme-color" content="#161715"><title>Matrix Runner · Emulator Android local</title>
+<meta name="description" content="Testează aplicații Android pe calculatorul tău. Rulează emulatorul local și controlează-l din browser, fără cont pentru instalare.">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/home.css">
+<script type="module" src="/home-demo.mjs"></script>
 <script type="module" src="/account-ui.mjs"></script>
 </head>
 <body class="site-shell" data-page="home">
-<a class="skip" href="#main" data-copy="skip">Sari la conținut</a>
+<a class="skip" href="#main" data-en="Skip to content">Sari la conținut</a>
 <header class="site-chrome"><div class="wrap site-chrome-inner"><a class="brand" href="/" data-local-link><img src="/logo.svg" width="36" height="36" alt="">Matrix Runner</a><nav class="site-nav" aria-label="Navigare principală" data-en-aria="Main navigation"><a href="/" data-local-link data-en="Home" aria-current="page">Acasă</a><a href="/setup.html" data-local-link data-en="Setup">Instalare</a><a href="/help.html" data-local-link data-en="Help">Ajutor</a><a href="/contact.html" data-local-link data-en="Contact">Contact</a><a href="/account.html" data-local-link data-en="Account">Cont</a></nav><nav class="site-language" aria-label="Limba" data-en-aria="Language"><a href="?lang=ro" data-lang="ro" lang="ro" aria-label="Română">RO</a><a href="?lang=en" data-lang="en" lang="en" aria-label="English">EN</a></nav></div></header>
-<main id="main" class="wrap pr-page">
-<section class="pr-intro">
-<div><h1 data-copy="hero">Testează aplicații pe mașinile tale.</h1>
-<p class="pr-lead" data-copy="lead">Deschide emulatorul Android local sau intră în cont. Site-ul nu execută cod și nu pornește containere pe calculatorul tău.</p>
-<a class="button primary" data-local href="/account.html" data-copy="open">Deschide contul</a></div>
-<aside aria-labelledby="available-title" class="pr-manifest">
-<h2 id="available-title" data-copy="available">Ce poți folosi acum</h2>
-<dl><div><dt data-copy="android">Android</dt><dd data-copy="androidReady">Emulator local, cod sursă și instrucțiuni</dd></div>
-<div><dt data-copy="desktop">Desktop</dt><dd data-copy="desktopReady">Verificare Docker locală; asocierea la cont nu este disponibilă încă</dd></div></dl></aside>
-</section>
-<section class="pr-direct" aria-labelledby="source-title"><h2 id="source-title" data-copy="runtime">Proiectele care rulează local</h2>
-<div><a href="https://github.com/ciobdev/mobile-android-emulator#readme" data-copy="androidLink">Emulator Android: instalare și cod sursă</a><p data-copy="androidDesc">Emulatorul rulează pe calculatorul tău, iar ecranul Android se deschide în browserul local.</p></div>
-<div><a href="https://github.com/ciobdev/matrixrunner-desktop" data-copy="desktopLink">Matrix Runner Desktop: cod sursă</a><p data-copy="desktopDesc">Aplicația desktop verifică Docker și afișează containerele locale. Nu există încă un installer public.</p></div>
-</section>
+<main id="main" class="wrap product-home">
+  <section class="product-intro" aria-labelledby="product-title">
+    <div class="product-copy">
+      <h1 id="product-title" data-en="Test on Android. Right on your computer.">Testează pe Android. Direct pe calculator.</h1>
+      <p data-en="Run the emulator on your computer and test your app from the browser. No account needed to install.">Rulează emulatorul pe calculatorul tău și verifică aplicația din browser. Instalezi fără cont.</p>
+      <a class="button home-primary" href="/setup.html" data-local-link data-en="View the setup guide">Vezi ghidul de instalare</a>
+    </div>
+    <section class="emulator-preview" aria-labelledby="demo-title" data-home-demo>
+      <header class="emulator-bar">
+        <h2 id="demo-title">Brew Notes</h2>
+        <span data-en="Sample app">Aplicație exemplu</span>
+      </header>
+      <div class="emulator-stage">
+        <div class="sample-device">
+          <div class="sample-screen">
+            <div class="sample-brand">
+              <strong>Brew Notes</strong>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Zm13 1h2a2 2 0 1 1 0 4h-2M3 21h16"/></svg>
+            </div>
+            <div data-demo-recipes>
+              <div class="sample-art" aria-hidden="true">
+                <svg viewBox="0 0 140 70" fill="none"><ellipse cx="70" cy="36" rx="38" ry="25" fill="#6c3e2e"/><ellipse cx="70" cy="32" rx="36" ry="24" fill="#e1a571"/><path d="M103 24q22-4 15 11-2 6-14 6" stroke="#f6ddb3" stroke-width="5"/><ellipse cx="70" cy="30" rx="27" ry="17" fill="#6c3e2e" stroke="#f6ddb3" stroke-width="4"/><path d="M57 30q6-9 13-1 7-8 13 1-1 7-13 12-10-5-13-12Z" fill="#f3cf92"/></svg>
+              </div>
+              <h3 data-en="Recipes">Rețete</h3>
+              <button type="button" class="sample-recipe" data-demo-open aria-controls="sample-recipe-detail" aria-expanded="false">
+                <span><strong data-en="Morning V60">V60 de dimineață</strong><small data-en="Pour-over · 3 minutes">Filtru · 3 minute</small></span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div id="sample-recipe-detail" data-demo-detail hidden>
+              <button type="button" class="sample-back" data-demo-back data-en="Back to recipes">Înapoi la rețete</button>
+              <h3 tabindex="-1" data-demo-heading data-en="Morning V60">V60 de dimineață</h3>
+              <p class="sample-meta" data-en="15 g coffee / 250 ml water">15 g cafea / 250 ml apă</p>
+              <ol class="sample-steps">
+                <li data-en="Rinse the filter">Clătește filtrul</li>
+                <li data-en="Add the coffee">Adaugă cafeaua</li>
+                <li data-en="Pour the water gradually">Toarnă apa treptat</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <section class="home-workflow" aria-labelledby="workflow-title">
+    <h2 id="workflow-title" data-en="From setup to your first test">De la instalare la primul test</h2>
+    <ol class="workflow-steps">
+      <li><h3 data-en="Set up the emulator">Instalează emulatorul</h3><p data-en="Check the requirements and follow the setup guide.">Verifică cerințele și urmează ghidul de instalare.</p></li>
+      <li><h3 data-en="Open it in your browser">Deschide-l în browser</h3><p data-en="Start the emulator on your computer and open the Android screen.">Pornește emulatorul local și deschide ecranul Android.</p></li>
+      <li><h3 data-en="Test an app flow">Testează un flux</h3><p data-en="Check navigation, a form, or a screen you just changed.">Verifică navigarea, un formular sau un ecran pe care tocmai l-ai schimbat.</p></li>
+    </ol>
+  </section>
+  <section class="home-requirements" aria-labelledby="requirements-title">
+    <div><h2 id="requirements-title" data-en="Requirements and setup">Cerințe și instalare</h2><p data-en="Check the prerequisites and startup steps before installing.">Verifică dependențele și pașii de pornire înainte să instalezi.</p></div>
+    <a class="button home-secondary" href="/setup.html" data-local-link data-en="Check the requirements">Vezi cerințele</a>
+  </section>
+  <section class="home-questions" aria-labelledby="questions-title">
+    <h2 id="questions-title" data-en="Frequently asked questions">Întrebări frecvente</h2>
+    <details><summary data-en="Where does the emulator run?">Unde rulează emulatorul?</summary><p data-en="It runs on your computer. You view and control the Android screen from your browser.">Rulează pe calculatorul tău. Deschizi și controlezi ecranul Android din browser.</p></details>
+    <details><summary data-en="Do I need an account to install it?">Am nevoie de cont pentru instalare?</summary><p data-en="No. The web account is separate from installing and running the local emulator.">Nu. Contul web e separat de instalarea și pornirea emulatorului local.</p></details>
+  </section>
 </main>
-<footer class="site-end"><div class="wrap site-end-inner"><a class="brand" href="/" data-local-link>Matrix Runner</a><nav aria-label="Documente" data-en-aria="Policies"><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></div></footer>
+<footer class="site-end"><div class="wrap site-end-inner"><a class="brand" href="/" data-local-link>Matrix Runner</a><nav aria-label="Resurse și documente" data-en-aria="Resources and policies"><a href="https://github.com/ciobdev/mobile-android-emulator#readme" data-en="Source code">Cod sursă</a><a href="/legal.html#confidentialitate" data-local-link data-en="Privacy">Confidențialitate</a><a href="/legal.html#cookie-uri" data-local-link data-en="Cookies">Cookie-uri</a><a href="/legal.html#termeni" data-local-link data-en="Terms">Termeni</a></nav></div></footer>
 </body></html>

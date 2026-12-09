@@ -1,5 +1,16 @@
 # Matrix Runner / DESIGN
-## Atmosphere
+## Public homepage — Stitch redesign
+The homepage is an installation funnel for the local Android emulator. Keep the approved split: direct copy and setup CTA on the left, an example app inside a recognizable emulator frame on the right. On mobile: heading, CTA, example, setup steps, requirements, FAQ. One accent and no claim about hosted devices, account pairing or GitHub import. Sample captions should name the app, not apologize for the design.
+
+Homepage CSS owns its graphite/amber colors; account/workspace themes are not redefined. Keep visible keyboard focus, 44px main controls, Romanian/English copy, real guide/help/account routes, legal links and no horizontal page scroll at 320px. The Brew Notes example is local HTML/CSS and an independent module; it does not talk to Firebase, GitHub or the emulator.
+
+### Later: replace the example with real capture
+- Record 12–20 seconds of a sample APK you own actually running in the local emulator: application screen → touch one item → detail → back. Crop to the emulator view. Remove tokens, private URLs, account names and desktop notifications. No background music is needed.
+- Preserve the surrounding emulator card, sizing and heading; replace only the sample stage. Use an owned still as poster and a same-origin optimized MP4; no autoplay with audio. Provide a short accessible description and retain a useful visual if video loading fails.
+- This PR contains no video and does not change hosting, authentication or repository imports.
+
+## Previous design notes
+### Atmosphere
 A technical control room made legible: neutral graphite, a precise schematic, asymmetric two-column split. Density 5, variance 6, motion 2. A small inline geometric module in the headline acts as punctuation, not ornament. No gradients or emojis.
 ## Colors
 Start from kiln charcoal #151619 (canvas), #202226 (raised preview), #303339 (dividers), #F4F4F2 (ink), #B9BBBE (muted copy). Propose a NEW accessible single accent with saturation below 80%, in muted amber or yellow-green. Include explicit hex for surface, stroke, muted text, button ink and focus. No pure black, neon or purple.
