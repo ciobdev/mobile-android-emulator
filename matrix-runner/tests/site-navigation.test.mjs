@@ -30,3 +30,13 @@ test('public guides link to runnable source without exposing the account APK too
   assert.match(setup, /github\.com\/ciobdev\/mobile-android-emulator/);
   assert.match(setup, /github\.com\/ciobdev\/matrixrunner-desktop/);
 });
+
+test('homepage funnels visitors to local setup and keeps APK access behind the account', async () => {
+  const html = await file('index.html');
+  assert.match(html, /href="\/setup\.html" data-local-link data-en="View the setup guide"/);
+  assert.match(html, /<h2 id="demo-title">Brew Notes<\/h2>/);
+  assert.match(html, /data-en="Sample app"/);
+  assert.match(html, /aria-controls="sample-recipe-detail" aria-expanded="false"/);
+  assert.match(html, /id="sample-recipe-detail" data-demo-detail hidden/);
+  assert.doesNotMatch(html, /href="\/releases|release-form|localhost:|8 GB RAM|<figcaption|<script(?![^>]*\bsrc=)/);
+});

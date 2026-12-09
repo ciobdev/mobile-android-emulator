@@ -1,0 +1,72 @@
+.product-home {
+  --home-surface: #232521;
+  --home-line: #3d4138;
+  --home-muted: #b9bdb1;
+  --home-amber: #dbae6f;
+  --home-ink: #f3f0e7;
+  --home-on-amber: #201a11;
+  color: var(--home-ink);
+}
+.site-shell[data-page="home"] { background: #161715 }
+.product-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  align-items: center;
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+}
+.product-copy h1 { margin: 0; font-size: clamp(2.25rem, 4.65vw, 4.35rem); line-height: 1.03; letter-spacing: -.05em; text-wrap: balance }
+.product-copy p { margin: 1rem 0 1.35rem; max-width: 39ch; font-size: clamp(1rem, 1.35vw, 1.2rem) }
+.product-home p { color: var(--home-muted) }
+.product-home .home-primary { background: var(--home-amber); color: var(--home-on-amber) }
+.product-home .home-secondary { border-color: var(--home-line); color: var(--home-ink) }
+.product-home .button:hover { text-decoration: underline; text-underline-offset: .2em }
+.emulator-preview { min-inline-size: 0; background: #1b1d1a; border: 1px solid var(--home-line); border-radius: 12px; overflow: hidden }
+.emulator-bar, .sample-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+}
+.emulator-bar { padding: .6rem .85rem; background: var(--home-surface); border-bottom: 1px solid var(--home-line) }
+.emulator-bar h2 { font-size: 1rem; margin: 0 }
+.emulator-bar span { color: var(--home-muted); font: .78rem ui-monospace, monospace }
+.emulator-stage { display: grid; place-items: center; min-block-size: clamp(15rem, 30vw, 24rem); padding: 1rem .75rem }
+.sample-device { inline-size: min(100%, 15rem); padding: .3rem; border: 1px solid #545b4b; border-radius: 20px; background: #121410 }
+.sample-screen { min-block-size: 14rem; padding: .7rem; border-radius: 15px; background: #efe6d6; color: #342617 }
+.sample-brand { font-size: .85rem }
+.sample-art { block-size: 4.2rem; margin: .55rem 0 .45rem; border-radius: 8px; background: #bc7249 }
+.sample-art svg { display: block; width: 100%; height: 100% }
+.sample-screen h3 { margin: .25rem 0 0; font-size: 1.1rem; line-height: 1.2 }
+.sample-recipe, .sample-back { min-block-size: 44px; cursor: pointer; color: inherit; text-align: start }
+.sample-recipe { display: flex; justify-content: space-between; align-items: center; gap: .35rem; width: 100%; margin-top: .5rem; padding: .3rem .55rem; background: #ead8bb; border: 1px solid #cfb798; border-radius: 8px }
+.sample-recipe svg { flex: none }
+.sample-recipe:hover { background: #e2c79f }
+.sample-recipe strong, .sample-recipe small { display: block; line-height: 1.35 }
+.sample-recipe strong { font-size: .84rem }
+.sample-recipe small { margin-top: .12rem; color: #584633; font-size: .76rem }
+.sample-back { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .2em; font-size: .8rem; font-weight: 700 }
+.sample-screen :focus-visible { outline: 2px solid #682e25; outline-offset: 2px }
+.sample-screen .sample-meta { margin: .3rem 0; color: #59412e; font-size: .8rem }
+.sample-steps { padding-inline-start: 1.2rem; margin: .55rem 0; font-size: .86rem }
+.home-workflow { border-top: 1px solid var(--home-line); padding-block: 1.65rem 2rem }
+.product-home .home-workflow h2, .product-home .home-requirements h2, .product-home .home-questions h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2.2rem); line-height: 1.18; letter-spacing: -.035em }
+.workflow-steps { list-style: none; margin: 1.15rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem }
+.workflow-steps li { border-top: 1px solid var(--home-line); padding-top: .8rem }
+.workflow-steps h3 { margin: 0; font-size: 1.06rem }
+.workflow-steps p, .home-requirements p { margin: .25rem 0 0 }
+.home-requirements { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid var(--home-line); border-radius: 8px; background: var(--home-surface) }
+.home-requirements .button { flex: none }
+.home-questions { max-width: 47.5rem; margin: 2.2rem auto 3rem }
+.home-questions h2 { margin-bottom: .8rem !important }
+.home-questions details { border-top: 1px solid var(--home-line) }
+.home-questions summary { min-block-size: 44px; padding-block: .6rem; cursor: pointer; font-weight: 650 }
+.home-questions details p { margin: .15rem 0 1rem; max-width: 64ch }
+
+@media (max-width: 47.99rem) {
+  .product-intro, .workflow-steps { grid-template-columns: minmax(0, 1fr) }
+  .product-intro { padding-block: 2.3rem 1.8rem }
+  .product-copy h1 { font-size: clamp(2.2rem, 8.6vw, 3.65rem) }
+  .home-requirements { align-items: flex-start; flex-direction: column }
+}
